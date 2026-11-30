@@ -11,20 +11,22 @@
 {{album_alternates}}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script>{{theme_bootstrap}}</script>
-  <link rel="stylesheet" href="/styles.css?v=24">
+  <link rel="stylesheet" href="/styles.css?v=25">
   <link rel="stylesheet" href="/liquid-nav.css?v=3">
   <link rel="stylesheet" href="/album.css?v=1">
   <script defer src="/theme.js?v=7"></script>
-  <script defer src="/gallery.js?v=5"></script>
+  <script defer src="/ui.js?v=2"></script>
+  <script type="module" src="/photo-gallery.js?v=2"></script>
+  <link rel="stylesheet" href="/design.css?v=2">
 </head>
 <body class="album-page">
   <a class="skip-link" href="#main">{{skip_link}}</a>
   <header class="album-bar page-width">
     <a class="album-brand" href="{{home_path}}" aria-label="{{home_label}}">Denis Wen</a>
-    <div class="album-tools">{{locale_menu}}{{theme_menu}}</div>
+    <div class="album-tools">{{locale_menu}}{{theme_menu}}<button type="button" class="search-toggle ui-icon" aria-label="{{global_search}}" hidden><span class="search-icon" aria-hidden="true"></span></button></div>
   </header>
-  <main class="page-width" id="main">
-    <div class="album-heading"><h1>{{album_title}}</h1><p>{{album_count}}</p></div>
+  <main class="page-width" id="main" data-pagefind-body>
+    <div class="album-heading"><h1 data-pagefind-meta="title">{{album_title}}</h1><p>{{album_count}}</p></div>
     <nav class="album-index" aria-label="{{album_title}}">{{album_links}}</nav>
     {{album_sections}}
   </main>

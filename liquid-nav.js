@@ -86,7 +86,7 @@
         scheduleLight();
       }
     }
-    if (solid.matches || !photo?.complete || !photo.naturalWidth) {
+    if (nav.closest(".is-docked") || matchMedia("(max-width: 800px)").matches || solid.matches || !photo?.complete || !photo.naturalWidth) {
       delete nav.dataset.refracting;
       layoutKey = "";
       return;
@@ -165,7 +165,7 @@
   function release() {
     delete nav.dataset.pressed;
     pointer = null;
-    select(nav.querySelector("a:focus-visible"));
+    select(nav.querySelector("a:focus-visible, a[data-current], a[aria-current]"));
     scheduleLight();
   }
 
@@ -213,6 +213,8 @@
     scheduleLight();
   });
   window.addEventListener("resize", scheduleLayout);
+  window.addEventListener("navmaterialchange", scheduleLayout);
+  window.addEventListener("navselectionchange", () => { if (!pointer) release(); });
   photo?.addEventListener("load", scheduleLayout);
   document.fonts?.ready.then(scheduleLayout);
   scheduleLayout();

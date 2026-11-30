@@ -37,7 +37,8 @@
       if (choices.indexOf(choice) < 0) return;
       preference = choice;
       try { localStorage.setItem(storageKey, preference); } catch (error) {}
-      applyTheme();
+      if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(applyTheme);
+      else applyTheme();
       var control = button.closest("details");
       control.open = false;
       control.querySelector("summary").focus();

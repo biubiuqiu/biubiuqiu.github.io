@@ -1,0 +1,1 @@
+{"name":"denis-wen-blog","private":true,"scripts":{"build":"python3 scripts/build.py && pagefind --site . --glob '{index.html,writing/*/index.html,gallery/index.html,en/index.html,en/writing/*/index.html,en/gallery/index.html,ja/index.html,ja/writing/*/index.html,ja/gallery/index.html}' --max-fragments 3"},"devDependencies":{"pagefind":"1.6.0"}}

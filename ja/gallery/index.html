@@ -30,11 +30,13 @@
 })();
 
 </script>
-  <link rel="stylesheet" href="/styles.css?v=24">
+  <link rel="stylesheet" href="/styles.css?v=25">
   <link rel="stylesheet" href="/liquid-nav.css?v=3">
   <link rel="stylesheet" href="/album.css?v=1">
   <script defer src="/theme.js?v=7"></script>
-  <script defer src="/gallery.js?v=5"></script>
+  <script defer src="/ui.js?v=2"></script>
+  <script type="module" src="/photo-gallery.js?v=2"></script>
+  <link rel="stylesheet" href="/design.css?v=2">
 </head>
 <body class="album-page">
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -54,10 +56,10 @@
                 <button type="button" data-theme-choice="light" aria-pressed="false"><span>ライト</span><span class="icon icon-check theme-check" aria-hidden="true"></span></button>
                 <button type="button" data-theme-choice="dark" aria-pressed="false"><span>ダーク</span><span class="icon icon-check theme-check" aria-hidden="true"></span></button>
               </div>
-            </details></div>
+            </details><button type="button" class="search-toggle ui-icon" aria-label="検索" hidden><span class="search-icon" aria-hidden="true"></span></button></div>
   </header>
-  <main class="page-width" id="main">
-    <div class="album-heading"><h1>山歩きの写真帖</h1><p>全18枚</p></div>
+  <main class="page-width" id="main" data-pagefind-body>
+    <div class="album-heading"><h1 data-pagefind-meta="title">山歩きの写真帖</h1><p>全18枚</p></div>
     <nav class="album-index" aria-label="山歩きの写真帖"><a href="#light">雪峰と空</a>
 <a href="#ice">氷河と湖</a>
 <a href="#trails">山道と峠</a>

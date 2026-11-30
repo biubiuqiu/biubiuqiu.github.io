@@ -167,13 +167,16 @@ def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, c
             else:
                 image = E(p.get('thumbnail', p['cover']), quote=True)
                 illustration = f'<img class="issue-photo" src="{image}" alt="" width="480" height="360">'
+        cover_url = E(p.get("thumbnail", p["cover"]), quote=True)
+        thumb = f'<a class="archive-thumb" href="{home}writing/{slug}/" aria-label="{E(p["title"],quote=True)}"><img class="archive-cover" data-transition-cover="{slug}" src="{cover_url}" width="480" height="270" alt="" loading="lazy" decoding="async"></a>'
+        artwork = f'<div class="archive-art">{thumb}{illustration if p.get("archive_diagram") else ""}</div>' if index == 0 else thumb
         rows.append(f'''<li class="archive-card{feature_class}" data-search="{search}" data-category="{category}" data-tags="{card_tags}">
           <div class="card-meta"><span class="card-category">{category}</span><time datetime="{p["date"]}">{p["date"]}</time>
             <span>{ui["read_time"].format(n=p["minutes"])}</span></div>
           <div class="archive-entry">
             <h2><a href="{home}writing/{slug}/">{title_phrases(p["title"], "card-title-phrase")}</a></h2>{introduction}
           </div>
-          {tags_for(p, home)}{illustration}
+          {tags_for(p, home)}{artwork}
         </li>''')
     intro = (f'<div class="archive-masthead"><h1>{common["writing_title"]}</h1>'
              + filters + '</div><ul class="archive-grid">' + ''.join(rows) + '</ul>'
@@ -193,7 +196,7 @@ def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, c
         updated = f'<span>{ui["updated"]} <time datetime="{p["updated"]}">{p["updated"]}</time></span>' if p.get("updated") else ""
         hero_title = title_phrases(p['title'], 'hero-title-part', separator='')
         banner=p.get('banner',p['cover'])
-        photo = '<img class="post-hero-photo" src="'+E(banner,quote=True)+'" alt="'+E(p.get('banner_alt',p['cover_alt']),quote=True)+'" style="object-position:'+E(p.get('banner_position','center'),quote=True)+'" width="1536" height="1024" fetchpriority="high">'
+        photo = '<img class="post-hero-photo" data-transition-cover="'+p['slug']+'" src="'+E(banner,quote=True)+'" alt="'+E(p.get('banner_alt',p['cover_alt']),quote=True)+'" style="object-position:'+E(p.get('banner_position','center'),quote=True)+'" width="1536" height="1024" fetchpriority="high">'
         source = (f'<source media="(max-width: 700px)" type="image/webp" srcset="{E(p["mobile_banner"], quote=True)}">'
                   if p.get('mobile_banner') else '')
         picture = f'<picture class="post-hero-media">{source}{photo}</picture>'
@@ -218,7 +221,7 @@ def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, c
         body = templates["article"].format_map(common | dict(outline="".join(toc), initial_time=ui["estimate"].format(n=p["minutes"]), home_name=ui["home"],
             home=home, reading_minutes=p["minutes"], category_url=home+"writing/?category="+quote(p["category"], safe=""), category_name=E(p["category"]),
             context=E(p["context"]), word_count=ui["units"].format(n=f'{p["words"]:,}'), updated_time=updated,
-            content=p["content"], notice=notice, canonical=locale_base+path, pager="".join(pager), related_cards="".join(card(q) for q in candidates)))
+            content=f'<div class="sr-only"><span data-pagefind-meta="title">{E(p["title"])}</span> · {E(p["category"])} · {E(" ".join(p["tags"]))}</div>'+p["content"], notice=notice, canonical=locale_base+path, pager="".join(pager), related_cards="".join(card(q) for q in candidates)))
         target=output/path/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(shell(p['title'],p['excerpt'],path,body,p,hero));routes.append(path)
     ns='http://www.w3.org/2005/Atom';ET.register_namespace('',ns)
     feed=ET.Element('{'+ns+'}feed', {'{http://www.w3.org/XML/1998/namespace}lang': language})

@@ -157,10 +157,17 @@
         toggle.focus();
       }
     });
+    const categoryField=form.elements.category;
+    const categoryTabs=document.createElement('div');categoryTabs.className='ui-tabs archive-filter-tabs';
+    categoryTabs.setAttribute('role','group');categoryTabs.setAttribute('aria-label',categoryField.getAttribute('aria-labelledby')?document.getElementById(categoryField.getAttribute('aria-labelledby')).textContent:'Category');
+    const categoryButtons=[...categoryField.options].map(opt=>{const b=document.createElement('button');b.type='button';b.textContent=opt.textContent;b.dataset.category=opt.value;b.setAttribute('aria-pressed','false');categoryTabs.append(b);b.addEventListener('click',()=>{categoryField.value=opt.value;const change=()=>applyFilters(true);if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(change);else change()});return b});
+    form.prepend(categoryTabs);
+    window.addEventListener('DOMContentLoaded',()=>window.SiteTabs?.setup(categoryTabs,categoryButtons),{once:true});
     function applyFilters(writeUrl) {
       dropdowns.forEach(widget => widget.sync());
       const query = search.value.trim().toLocaleLowerCase();
       const category = form.elements.category.value;
+      categoryButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));categoryTabs.dispatchEvent(new Event("tabschange"));
       const tag = form.elements.tag.value;
       const selected = [category, tag].filter(Boolean);
       tags.forEach(link => {
@@ -249,7 +256,8 @@
   }
   var panel=document.querySelector('.toc-panel');var media=matchMedia('(max-width:900px)');
   function layout(){panel.open=!media.matches;panel.querySelector('summary').tabIndex=media.matches?0:-1;}layout();media.addEventListener('change',layout);
-  var links=Array.from(document.querySelectorAll('.toc-content nav a'));var headings=links.map(function(a){return document.getElementById(decodeURIComponent(a.hash.slice(1)));});
+  var links=Array.from(document.querySelectorAll('.toc-content nav a'));
+  var tracer=document.createElement('li');tracer.className='toc-tracer';tracer.setAttribute('aria-hidden','true');links[0]?.closest('ol').prepend(tracer);var headings=links.map(function(a){return document.getElementById(decodeURIComponent(a.hash.slice(1)));});
   const track = document.querySelector('.reading-progress-track');
   const bar = track.querySelector('span');
   const remaining = document.querySelector('[data-remaining]');
@@ -269,6 +277,7 @@
     if(bottom>=end)idx=positions.length-1;
     if(idx!==active&&links[idx]){
       links.forEach(function(a){a.removeAttribute('aria-current');});links[idx].setAttribute('aria-current','location');active=idx;
+      tracer.style.setProperty('--trace-top',links[idx].offsetTop+'px');tracer.style.setProperty('--trace-height',links[idx].offsetHeight+'px');
       var list=links[idx].closest('ol');var top=links[idx].offsetTop-list.offsetTop;if(top<list.scrollTop||top+links[idx].offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=Math.max(0,top-list.clientHeight/3);
     }
     track.setAttribute('aria-valuenow', String(percent));

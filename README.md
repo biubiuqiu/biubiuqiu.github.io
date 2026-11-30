@@ -90,3 +90,14 @@ GitHub Pages 使用 **Deploy from a branch → main → /(root)**；`.nojekyll` 
 文章参考 Hexo Fluid / Butterfly 的头图结构：顶部通栏照片约占半屏，叠加文章标题、作者、日期、字数、阅读时长和标签；下方进入左侧固定目录与正文阅读卡片。手机目录可折叠。原有目录定位、阅读进度、继续阅读、代码复制和主题切换继续使用。
 
 `src/posts.json` 的 `cover` 用于归档及相关文章卡片；`banner`、`banner_alt` 和 `banner_position` 分别控制文章顶部照片、说明与裁切。未配置 `banner` 时回退到 `cover`。修改后运行 `python3 scripts/build.py`，一起提交源文件和生成页面。
+
+## UI/UX 2.0
+
+- `design.css`：共享配色、排版、间距、组件状态、玻璃材质和动画规范。原有液态玻璃光学采样在摄影封面上保留，停靠后使用实色与背景混合。
+- `ui-home.css`、`src/project.html`：摄影封面入场、Lester 架构与功能区、F1/电影/游戏横向浏览。
+- `ui.js`：停靠导航、分类选择、全站搜索、详情弹窗、共享封面过渡。
+- `photo-gallery.js`：按需加载 PhotoSwipe，使用原图尺寸清单。旧版静态图片链接仍可直接打开。
+- `vendor/`：本地托管 PhotoSwipe 5.4.4（MIT）、Embla Carousel 8.6.0（MIT），Pagefind 1.6.0（MIT）许可随代码一同保留。
+- `pagefind/`：静态生成后的三语言搜索索引。网站无运行时 Node 或后端服务；Node 仅用于构建索引。
+
+修改内容后执行 `npm ci && npm run build`，提交 HTML、源码及更新后的 `pagefind/`。仅运行 Python 生成器时不会更新全文搜索索引。无需将博客迁移到 React。

@@ -92,6 +92,8 @@ def build() -> None:
             raise ValueError(f"Full-resolution image checksum mismatch: {image['path']}")
 
     template = (ROOT / "src" / "template.html").read_text(encoding="utf-8")
+    project_block = (ROOT / "src/project.html").read_text()
+    template = template.replace("{{project_block}}", project_block)
     viewer = (ROOT / "src/viewer.html").read_text().rstrip()
     template = template.replace("{{viewer}}", viewer)
     album_template = (ROOT / "src/album.html").read_text().replace("{{viewer}}", viewer)
