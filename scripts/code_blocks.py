@@ -47,8 +47,13 @@ def render_blocks(content, locale, ui):
         return (f'<div class="code-window"><div class="code-titlebar" data-pagefind-ignore>'
                 f'<span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span>'
                 f'<span class="code-language">{html.escape(label)}</span>'
-                f'<button type="button" class="code-copy" hidden aria-label="{html.escape(ui["copy_block"])}">'
-                f'{html.escape(ui["copy_code"])}</button></div>'
+                f'<button type="button" class="code-copy" hidden title="{html.escape(ui["copy_code"])}" '
+                f'aria-label="{html.escape(ui["copy_block"])}">'
+                '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" '
+                'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                '<g class="copy-sheets"><rect x="8" y="8" width="12" height="13" rx="2"/>'
+                '<path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></g>'
+                '<path class="copy-check" d="m5 12 4.5 4.5L19 7"/></svg></button></div>'
                 f'<pre tabindex="0" role="region" aria-label="{html.escape(label)}">'
                 f'<code>{highlight(source, language)}</code></pre></div>')
     return BLOCK.sub(render, content)

@@ -23,9 +23,13 @@
     button.addEventListener('click', async function () {
       if (!await copy(code.textContent)) return;
       clearTimeout(reset);
-      button.textContent = messages.copied;
+      button.classList.add('is-copied');
+      button.title = messages.copied;
       toast(messages.code_copied);
-      reset = setTimeout(() => { button.textContent = messages.copy_code; }, 1800);
+      reset = setTimeout(() => {
+        button.classList.remove('is-copied');
+        button.title = messages.copy_code;
+      }, 1800);
     });
   });
   // A handoff is scoped to one tab and consumed by the intended destination.
