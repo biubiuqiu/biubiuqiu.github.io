@@ -10,7 +10,7 @@
 <p>I read the Sqoop 1.4.7 source to find out. Its record parser uses a state machine that distinguishes four kinds of characters.</p>
 <table><thead><tr><th>Option</th><th>Role in the parser</th></tr></thead><tbody><tr><td><code>--enclosed-by</code></td><td>Field enclosure character</td></tr><tr><td><code>--escaped-by</code></td><td>Escape character</td></tr><tr><td><code>--fields-terminated-by</code></td><td>Field terminator</td></tr><tr><td><code>--lines-terminated-by</code></td><td>Record terminator</td></tr></tbody></table>
 <p>The clue was in the comment on the method that returns the enclosure character. When no enclosure was specified, it used <code>\000</code> to mean “none.” The NUL character in the input can be written in Java as <code>\u0000</code>. The two spellings have exactly the same value.</p>
-<pre><code>char a = '\u0000';
+<pre><code class="language-java">char a = '\u0000';
 char b = '\000';
 System.out.println(a == b); // true</code></pre>
 <p>I read the failing file, inspected the character values in a debugger, and followed the state machine’s checks for the enclosure and escape characters. That traced the shifted fields to a collision between an actual input character and the parser’s defaults.</p>

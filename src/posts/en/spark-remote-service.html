@@ -7,7 +7,7 @@
 <ol><li>The caller supplied a database, the SQL statement, and whether it needed the query results.</li><li>The execution service initialized a <code>SparkSession</code> and connected to Hive Metastore.</li><li>It ran the statement and returned column names and rows, or just the execution status.</li></ol>
 <h2>Initializing SparkSession</h2>
 <p>The original implementation initialized the session as follows. The settings came from external configuration.</p>
-<pre><code>SparkSession sparkSession = SparkSession.builder()
+<pre><code class="language-java">SparkSession sparkSession = SparkSession.builder()
     .appName(sparkProperties.getAppName())
     .config("spark.ui.port", sparkProperties.getUiPort())
     .config("hive.metastore.uris", sparkProperties.getMetastoreUris())
@@ -19,7 +19,7 @@
 <p>One issue worth recording was Hive Metastore version compatibility. When we saw <code>Invalid method name: 'get_table_req'</code>, the relevant checks were the version of the Metastore we had connected to and the corresponding client JAR configuration. Looking only at the SQL would have missed the cause.</p>
 <h2>Returning results</h2>
 <p>The query returned a <code>Dataset&lt;Row&gt;</code>. We extracted its column names, converted each row to a list of strings, and packaged the fields, rows, and execution status in the response. The example collected at most 5,000 rows.</p>
-<pre><code>Dataset&lt;Row&gt; result = sparkSession.sql(sql).limit(5000);
+<pre><code class="language-java">Dataset&lt;Row&gt; result = sparkSession.sql(sql).limit(5000);
 String[] columns = result.columns();
 List&lt;Row&gt; rows = result.collectAsList();</code></pre>
 <p>This is the core of the original implementation. A separate service also needs policies for authorization, permitted statements, concurrent sessions, timeouts, and result size. The original account did not cover all of those concerns.</p>

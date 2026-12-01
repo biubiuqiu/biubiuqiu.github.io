@@ -3,7 +3,7 @@
 
 <h2 id="loop">先看最小的运行时：谁决定下一步？</h2>
 <p>把网络和存储暂时拿掉，运行时可以小到一个循环。它把任务、可用工具和已知结果交给模型。模型可以给出最终回答，也可以请求调用工具。运行时检查请求、执行工具、把观察结果交回去，再让模型决定下一步。模型可以临时改变计划。例如读完两份 PDF 才发现第三份是扫描件，这时才值得调用 OCR。开发者只需事先定义允许的动作和停止条件。</p>
-<pre><code># 单进程伪代码，展示一轮决策的所有出口
+<pre><code class="language-pseudocode"># 单进程伪代码，展示一轮决策的所有出口
 while budget.allows_next_turn():
     reply = model.generate(context.build(run), tools.visible_to(run))
     if reply.requires_tools:
@@ -51,7 +51,7 @@ return run.stop_with_reason("budget_exhausted")</code></pre>
 <h2 id="recovery">最难恢复的几毫秒：邮件发了，回执丢了</h2>
 <p>假设旧 worker 已经把请求发给邮件服务，新 worker 只看见本地的 <code>dispatching</code>。此时现实中有两种可能：请求没有到达，或者邮件服务已经受理、响应在途中丢失。两种情况在本地留下的记录完全相同。再完善的本地事务也无法区分它们。想安全推进，必须从外部再获得一条信息，例如按稳定操作编号查询回执，或以相同编号重试并由对方原子去重。<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS 对调用方幂等标识与重试语义的说明</a></p>
 <p>下面可以亲手制造这个窗口。把代码保存为 <code>receipt.py</code>，在一个空目录先执行 <code>python receipt.py crash</code>，再执行 <code>python receipt.py</code>。SQLite 文件模拟拥有幂等契约的邮件服务，<code>receipt.txt</code> 模拟调用方回执。第一次会在服务受理后退出；第二次应打印 <code>同一操作，受理 1 次，回执 1</code>。实验使用固定动作和单一租户，生产接口还需拒绝同一键对应不同参数，并约定去重记录的有效期。</p>
-<pre><code>import sqlite3
+<pre><code class="language-python">import sqlite3
 import sys
 from pathlib import Path
 

@@ -25,8 +25,8 @@
   document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.content = color; });
 })();
 
-</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=14"><link rel="stylesheet" href="/liquid-nav.css?v=3">
-<script id="writing-messages" type="application/json">{"manual_copy": "文字を選択して手動でコピーしてください。", "link_copied": "記事のリンクをコピーしました", "share_copied": "共有用リンクをコピーしました", "share_failed": "共有できません。記事のリンクをコピーしてください。", "copy_code": "コードをコピー", "copy_block": "コードブロックをコピー", "copied": "コピー済み ✓", "code_copied": "コードをコピーしました", "results": "全 {n} 件", "matches": "該当する記事 {n} 件", "single_result": "全 1 件", "single_match": "該当する記事 1 件", "filter_count": "絞り込み、{n} 件選択中", "filters": "絞り込み", "saved_position": "前回の位置", "estimate": "約 {n} 分", "remaining": "残り約 {n} 分", "finished": "読了"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=8" defer></script>
+</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=15"><link rel="stylesheet" href="/liquid-nav.css?v=3">
+<script id="writing-messages" type="application/json">{"manual_copy": "文字を選択して手動でコピーしてください。", "link_copied": "記事のリンクをコピーしました", "share_copied": "共有用リンクをコピーしました", "share_failed": "共有できません。記事のリンクをコピーしてください。", "copy_code": "コードをコピー", "copy_block": "コードブロックをコピー", "copied": "コピー済み ✓", "code_copied": "コードをコピーしました", "results": "全 {n} 件", "matches": "該当する記事 {n} 件", "single_result": "全 1 件", "single_match": "該当する記事 1 件", "filter_count": "絞り込み、{n} 件選択中", "filters": "絞り込み", "saved_position": "前回の位置", "estimate": "約 {n} 分", "remaining": "残り約 {n} 分", "finished": "読了"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=9" defer></script>
 <link rel="stylesheet" href="/design.css?v=2"><script src="/ui.js?v=2" defer></script><script type="module" src="/photo-gallery.js?v=2"></script><meta property="article:published_time" content="2026-11-24"><meta property="article:author" content="Denis Wen"><meta property="og:image" content="https://biubiuqiu.github.io/assets/hiking/img_2146.webp"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "エージェントランタイムの仕組み：3件の見積もりから、メールを一度だけ送るまで", "description": "見積もりの比較から承認、メール送信までを追い、実行ループ、モデルとの接続、ツール、サンドボックス、スケジューラの役割を読み解く。送信結果の保存直前にプロセスを停止したとき、別のマシンは何を手掛かりに処理を引き継げるのか。", "datePublished": "2026-11-24", "author": {"@type": "Person", "name": "Denis Wen", "url": "https://biubiuqiu.github.io/"}, "mainEntityOfPage": "https://biubiuqiu.github.io/ja/writing/inside-an-agent-runtime/", "image": "https://biubiuqiu.github.io/assets/hiking/img_2146.webp", "wordCount": 6374, "timeRequired": "PT22M", "inLanguage": "ja", "keywords": ["エージェント", "ランタイム", "アーキテクチャ設計", "ツール設計"]}</script></head><body class="writing-page post-page">
 <a class="skip-link" href="#main">本文へ移動</a>
 <header class="writing-header writing-width"><a class="writing-brand" href="/ja/" aria-label="Denis Wen ホーム">Denis Wen<span class="writing-brand-sub"> / 記事とノート</span></a>
@@ -58,7 +58,7 @@
 
 <h2 id="loop">最小のランタイムで、次の一手を決めるのは誰か<a class="heading-anchor" href="#loop" aria-label="この節へのリンク：最小のランタイムで、次の一手を決めるのは誰か">#</a></h2>
 <p>ネットワークとストレージをいったん脇に置けば、ランタイムは一つのループにまで小さくできる。タスク、使えるツール、既に分かった結果をモデルに渡す。モデルは最終回答を出すか、ツールの実行を要求する。ランタイムはその要求を検査し、ツールを実行し、観察結果をモデルへ返して次の判断を仰ぐ。モデルは途中で計画を変えられる。二つの PDF を読んで、三つ目がスキャン画像だと気づいた段階で初めて OCR を呼べばよい。開発者が先に定義しておくのは、許可される操作と停止条件だ。</p>
-<pre><code># 一つのプロセスで動く疑似コード。意思決定の一ターンにあるすべての出口を示す。
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">擬似コード</span><button type="button" class="code-copy" hidden aria-label="コードブロックをコピー">コードをコピー</button></div><pre tabindex="0" role="region" aria-label="擬似コード"><code># 一つのプロセスで動く疑似コード。意思決定の一ターンにあるすべての出口を示す。
 while budget.allows_next_turn():
     reply = model.generate(context.build(run), tools.visible_to(run))
     if reply.requires_tools:
@@ -71,7 +71,7 @@ while budget.allows_next_turn():
         return run.finish(check_deliverable(reply, run))
     else:
         return run.stop_with_reason(reply.stop_reason)
-return run.stop_with_reason("budget_exhausted")</code></pre>
+return run.stop_with_reason("budget_exhausted")</code></pre></div>
 <p>ここには見落としやすい出口がある。モデルが「表ができました」と言ったとき、本当に開けるファイルをユーザーに渡せるだろうか。この例の完了条件は、読める成果物の版が存在し、対応する送信操作をユーザーが承認し、メールサービスの受付記録があることだ。プレビューだけを頼まれた場合は最初の条件で足りる。<strong>完了条件を決めるのはユーザーの依頼内容だ。モデルの生成終了が示すのは、そのターンの発話が終わったことまでである。</strong></p>
 
 <h2 id="architecture">ループを分解すると、各モジュールには何が残るか<a class="heading-anchor" href="#architecture" aria-label="この節へのリンク：ループを分解すると、各モジュールには何が残るか">#</a></h2>
@@ -106,26 +106,26 @@ return run.stop_with_reason("budget_exhausted")</code></pre>
 <h2 id="recovery">復旧が最も難しい数ミリ秒：送信は受理され、受付記録が消えた<a class="heading-anchor" href="#recovery" aria-label="この節へのリンク：復旧が最も難しい数ミリ秒：送信は受理され、受付記録が消えた">#</a></h2>
 <p>旧ワーカーはメールサービスに要求を送ったが、新ワーカーに見えるのはローカルの <code>dispatching</code> だけだ。要求は届いていないかもしれないし、サービスが受理した後、応答だけが途中で失われたかもしれない。ローカルの記録はどちらも全く同じだ。どれほど厳密なローカルトランザクションでも区別できない。安全に進めるには外部からもう一つ情報を得る。例えば、固定の操作番号で受付を照会するか、同じ番号で再試行し、先方に原子的に重複を除いてもらう。<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">呼び出し元が指定する冪等識別子と再試行の意味を解説した AWS の記事</a></p>
 <p>この隙間は手元でも作れる。次のコードを空のディレクトリに <code>receipt.py</code> として保存し、<code>python receipt.py crash</code>、続けて <code>python receipt.py</code> を実行する。SQLite ファイルは冪等性を保証するメールサービスの代役で、<code>receipt.txt</code> は呼び出し元が持つ受付記録だ。初回はサービスが受理した後に終了し、二回目には <code>同一操作の受付件数 1、受付番号 1</code> と表示されるはずだ。実験では操作を固定し、テナントも一つにしている。本番の API では同じキーで異なる引数を受け付けず、重複排除記録の有効期限も決める必要がある。</p>
-<pre><code>import sqlite3
-import sys
-from pathlib import Path
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">Python</span><button type="button" class="code-copy" hidden aria-label="コードブロックをコピー">コードをコピー</button></div><pre tabindex="0" role="region" aria-label="Python"><code><span class="syntax-keyword">import</span> sqlite3
+<span class="syntax-keyword">import</span> sys
+<span class="syntax-keyword">from</span> pathlib <span class="syntax-keyword">import</span> Path
 
-operation = "tenant-7/run-42/send-v3"
-with sqlite3.connect("mail.sqlite") as mail:
-    mail.execute("CREATE TABLE IF NOT EXISTS sent (op TEXT UNIQUE)")
-    mail.execute("INSERT OR IGNORE INTO sent VALUES (?)", (operation,))
+operation = <span class="syntax-string">"</span><span class="syntax-string">tenant-7/run-42/send-v3</span><span class="syntax-string">"</span>
+<span class="syntax-keyword">with</span> sqlite3.connect(<span class="syntax-string">"</span><span class="syntax-string">mail.sqlite</span><span class="syntax-string">"</span>) <span class="syntax-keyword">as</span> mail:
+    mail.execute(<span class="syntax-string">"</span><span class="syntax-string">CREATE TABLE IF NOT EXISTS sent (op TEXT UNIQUE)</span><span class="syntax-string">"</span>)
+    mail.execute(<span class="syntax-string">"</span><span class="syntax-string">INSERT OR IGNORE INTO sent VALUES (?)</span><span class="syntax-string">"</span>, (operation,))
     receipt, = mail.execute(
-        "SELECT rowid FROM sent WHERE op = ?", (operation,)
+        <span class="syntax-string">"</span><span class="syntax-string">SELECT rowid FROM sent WHERE op = ?</span><span class="syntax-string">"</span>, (operation,)
     ).fetchone()
     count, = mail.execute(
-        "SELECT count(*) FROM sent WHERE op = ?", (operation,)
+        <span class="syntax-string">"</span><span class="syntax-string">SELECT count(*) FROM sent WHERE op = ?</span><span class="syntax-string">"</span>, (operation,)
     ).fetchone()
 
-# サーバー側のトランザクションは確定済み。クライアントはまだ受付番号を保存していない。
-if sys.argv[1:] == ["crash"]:
-    raise SystemExit("受付番号を保存する直前のプロセス終了を再現")
-Path("receipt.txt").write_text(str(receipt), encoding="utf-8")
-print(f"同一操作の受付件数 {count}、受付番号 {receipt}")</code></pre>
+<span class="syntax-comment"># サーバー側のトランザクションは確定済み。クライアントはまだ受付番号を保存していない。</span>
+<span class="syntax-keyword">if</span> sys.argv[<span class="syntax-number">1</span>:] == [<span class="syntax-string">"</span><span class="syntax-string">crash</span><span class="syntax-string">"</span>]:
+    <span class="syntax-keyword">raise</span> SystemExit(<span class="syntax-string">"</span><span class="syntax-string">受付番号を保存する直前のプロセス終了を再現</span><span class="syntax-string">"</span>)
+Path(<span class="syntax-string">"</span><span class="syntax-string">receipt.txt</span><span class="syntax-string">"</span>).write_text(<span class="syntax-function">str</span>(receipt), encoding=<span class="syntax-string">"</span><span class="syntax-string">utf-8</span><span class="syntax-string">"</span>)
+<span class="syntax-function">print</span>(<span class="syntax-string">f</span><span class="syntax-string">"</span><span class="syntax-string">同一操作の受付件数 </span><span class="syntax-string">{</span>count<span class="syntax-string">}</span><span class="syntax-string">、受付番号 </span><span class="syntax-string">{</span>receipt<span class="syntax-string">}</span><span class="syntax-string">"</span>)</code></pre></div>
 <p>実際のメールサービスが冪等キーに対応せず、受付結果を確実に照会することもできないなら、画面には「送信結果を要確認」と表示し、操作番号と人が照合する手段を示す。タイムアウト後に無条件で再試行すれば、送信が一回だけだとは約束できない。この時点のキャンセルで止められるのは後続ステップまでで、既に受理された事実は記録に残す。受付番号が返ったときも、正確な表現は「メールサービスが受理しました」だ。受信箱への配達成功を示すには別種の記録が要る。</p>
 <p>複数ワーカーではもう一つ競合が起きる。リースが切れて新ワーカーがタスクを取得しても、旧ワーカーは一時停止していただけで、後から動き始めるかもしれない。私なら取得のたびに単調増加する実行トークンを発行する。ローカルの状態更新は現在のトークンと一致するときだけ許し、古いワーカーによる上書きを防ぐ。外部サービスにはローカルのトークンが見えないので、送信には引き続き固定の操作番号を使う。<strong>実行権が制御するのは誰がローカル状態を書けるかだ。一通のメールが何回受理されるかを制御するのは外部の冪等性契約である。</strong> 永続化の粒度については<a href="/ja/writing/agent-transcript-storage/">エージェントの会話記録をどう保存するか</a>で詳しく扱う。</p>
 

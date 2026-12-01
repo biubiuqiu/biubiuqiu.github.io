@@ -3,7 +3,7 @@
 
 <h2 id="unit">一行该放什么？先看一次工具调用</h2>
 <p>假设这次查询的调用编号是 <code>q7</code>，建单是 <code>t8</code>。平台可以把一次运行记成下面六条。序号属于会话，调用编号属于一次工具交互，两者各有用途。</p>
-<pre><code>序号   类型                写入的内容
+<pre><code class="language-output">序号   类型                写入的内容
 41     user.message        查昨晚失败的订单，异常批次建一张工单
 42     tool.call     q7    query_orders，时间范围与查询条件
 43     tool.result   q7    3 个异常批次，明细对象 A，版本与校验值
@@ -23,7 +23,7 @@
 <h3 id="openai">OpenAI Agents SDK：留下历史，还能改变模型读到的内容</h3>
 <p>Python SDK 的 <code>SQLiteSession("orders-17", "sessions.db")</code> 就能给同一会话的多次 <code>Runner.run</code> 保存历史。显式指定文件路径很重要，默认的内存库随进程结束而消失。Session 有 <code>get_items</code>、<code>add_items</code> 等接口。<code>RunConfig.session_input_callback</code> 则允许在调用模型前组合已取回的历史与本轮输入；筛掉某些旧项，并不会把其余旧项当作新增历史再写一遍。<a href="https://openai.github.io/openai-agents-python/sessions/">Session 与输入合并</a> · <a href="https://openai.github.io/openai-agents-python/ref/memory/sqlite_session/">SQLiteSession 的持久化参数</a></p>
 <p>例如，下面两次调用可以放在两个进程里执行。示例假设应用已配置同一个 <code>agent</code>，并且两个进程能访问同一份数据库文件；第二次调用用相同的会话 ID 找回历史。</p>
-<pre><code>from agents import Runner, SQLiteSession
+<pre><code class="language-python">from agents import Runner, SQLiteSession
 
 # 第一轮，agent 的查询工具返回摘要、批次号和明细引用
 session = SQLiteSession("orders-17", "orders.db")
@@ -36,7 +36,7 @@ answer = await Runner.run(agent, "第二批和第一批原因相同吗？", sess
 
 <h2 id="layout">在 PostgreSQL 和对象存储之间划线</h2>
 <p>回到企业平台。下面是我会先实现的一张逻辑表。平台生成稳定的事件 ID，同一次写入的重试沿用它。工具调用 ID 可以在一次 run 内解释，审计与排障还需要知道事件属于哪个租户、会话和 run。</p>
-<pre><code>transcript_item
+<pre><code class="language-text">transcript_item
   tenant_id, session_id, seq         会话内的已提交顺序
   event_id, run_id, kind, call_id    去重、归属与工具配对
   payload_jsonb                     消息内容，或小预览与产物描述
@@ -50,7 +50,7 @@ answer = await Runner.run(agent, "第二批和第一批原因相同吗？", sess
 
 <h2 id="cost">算一笔账：数据库变小了，哪些字节还在？</h2>
 <p>假设每天 10,000 次运行，每次 20 条记录，每条平均 1 KB，另有一次 2 MB 的工具返回。按十进制单位，每月按 30 天计。下面只算未压缩的逻辑内容；索引、WAL、副本、备份、对象请求费与网络费都需另测。</p>
-<pre><code>小记录     10,000 × 20 × 1 KB × 30  =   6 GB/月
+<pre><code class="language-text">小记录     10,000 × 20 × 1 KB × 30  =   6 GB/月
 大结果     10,000 ×  1 × 2 MB × 30  = 600 GB/月
 条目数     10,000 × 20 × 30         = 600 万条/月</code></pre>
 <p>大结果内联，数据库承接约 606 GB/月；写到对象存储，数据库承接约 6 GB/月加引用，对象侧接住约 600 GB/月。总字节大致还在。收益是一次“打开最近会话”可以只查轻量索引和当前页，备份热库也不用反复携带大结果。如果产品承诺永久保留明细，还得单独给那 600 GB 的逐月累积付钱。</p>

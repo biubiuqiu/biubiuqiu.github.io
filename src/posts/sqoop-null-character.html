@@ -10,7 +10,7 @@
 <p>为了解答这个问题，我查看了 Sqoop 1.4.7 的源码。记录解析器使用状态机处理输入，涉及四类字符：</p>
 <table><thead><tr><th>参数</th><th>解析器里的作用</th></tr></thead><tbody><tr><td><code>--enclosed-by</code></td><td>字段包围字符</td></tr><tr><td><code>--escaped-by</code></td><td>转义字符</td></tr><tr><td><code>--fields-terminated-by</code></td><td>字段分隔符</td></tr><tr><td><code>--lines-terminated-by</code></td><td>记录分隔符</td></tr></tbody></table>
 <p>关键线索在获取字段包围字符的方法注释里。未指定时，它用 <code>\000</code> 表示“无”。而输入数据中的 NUL，在 Java 中可以写成 <code>\u0000</code>。两种写法表示的是同一个字符：</p>
-<pre><code>char a = '\u0000';
+<pre><code class="language-java">char a = '\u0000';
 char b = '\000';
 System.out.println(a == b); // true</code></pre>
 <p>原文通过读取问题文件、调试字符值，结合状态机中对包围字符和转义字符的判断，将字段错位定位到了输入字符与这些默认值的冲突上。</p>

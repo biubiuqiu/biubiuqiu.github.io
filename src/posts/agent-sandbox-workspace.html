@@ -16,7 +16,7 @@
 <h2 id="sandbox-task">二、跟着一个任务走：从请求到可交付文件</h2>
 <figure class="context-demo sandbox-lab" id="sandbox-task-demo" data-sandbox-demo="task"><figcaption><span class="demo-kicker">分步动画 / 教学示例</span><h3>图 1：模型写计划，工作空间执行，结果再回到模型</h3><p>点击“下一步”或播放。示例 CSV 有 3 笔订单，金额为 120、80、300，总额为 500；动画展示概念，不执行真实命令。</p></figcaption><div class="sandbox-stage-list"><span>理解</span><span>准备</span><span>计算</span><span>核对</span></div><div class="sandbox-task-panels"><section><h4>模型 / 运行时</h4><div class="sandbox-thought">用户请求：统计订单金额，生成汇总文件。</div></section><section class="sandbox-workbench"><h4>工作空间 · workspace-demo</h4><div class="sandbox-file-list">输入：orders.csv</div><div class="sandbox-process">进程：尚未启动</div></section></div><div class="sandbox-observation"><strong>模型收到的观察</strong><pre>尚未执行，不能宣称已完成统计。</pre></div><div class="demo-controls" hidden><button type="button" data-sandbox-action="prev">← 上一步</button><button type="button" class="demo-play" data-sandbox-action="play">播放动画</button><button type="button" data-sandbox-action="next">下一步 →</button><button type="button" data-sandbox-action="reset">重置</button><span class="demo-count">1 / 4</span></div><p class="demo-explanation" aria-live="polite">先明确统计口径，再调用执行环境。</p></figure>
 <p>这个例子里，模型不需要亲自逐行心算，但需要理解数据、提出合适程序，并根据实际执行结果调整。代码出错时，错误信息成为新的观察；程序成功结束后，还要检查文件存在、行数符合预期、统计口径一致。</p>
-<pre><code># 假设当前目录中已有 orders.csv，金额单位为整数元
+<pre><code class="language-python"># 假设当前目录中已有 orders.csv，金额单位为整数元
 import csv
 from pathlib import Path
 
@@ -67,7 +67,7 @@ print({"order_count": len(rows), "total_amount": total})</code></pre>
 <p><strong>实现推演：</strong>可以把长期文件归属与短期执行实例分开：用户拥有可持续的文件空间，任务获得受约束的工作目录或独立执行实例。但“每个会话一个子目录”只解决组织问题，不自动解决跨目录访问；真正隔离仍需运行时和操作系统执行。</p>
 <h2 id="runtime-design">七、把工具调用接到这个空间，需要什么</h2>
 <p>如果自己实现，我会先让模型面对稳定的工具语义，让运行时负责定位真实机器。例如：</p>
-<pre><code>{
+<pre><code class="language-json">{
   "workspace_id": "ws-demo",
   "operation": "exec",
   "command": ["python", "analyze.py"],

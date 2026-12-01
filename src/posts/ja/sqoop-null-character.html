@@ -10,7 +10,7 @@
 <p>そこでSqoop 1.4.7のソースコードを読んだ。レコードパーサーは状態機械で入力を処理しており、次の4種類の文字を区別する。</p>
 <table><thead><tr><th>オプション</th><th>パーサーでの役割</th></tr></thead><tbody><tr><td><code>--enclosed-by</code></td><td>フィールドの囲み文字</td></tr><tr><td><code>--escaped-by</code></td><td>エスケープ文字</td></tr><tr><td><code>--fields-terminated-by</code></td><td>フィールドの区切り文字</td></tr><tr><td><code>--lines-terminated-by</code></td><td>レコードの区切り文字</td></tr></tbody></table>
 <p>手掛かりは、囲み文字を取得するメソッドのコメントにあった。指定がないときは<code>\000</code>で「なし」を表す。一方、入力に含まれるNULはJavaで<code>\u0000</code>と書ける。どちらの表記も同じ文字を表している。</p>
-<pre><code>char a = '\u0000';
+<pre><code class="language-java">char a = '\u0000';
 char b = '\000';
 System.out.println(a == b); // true</code></pre>
 <p>問題のファイルを読み込み、デバッガで文字の値を確認しながら、状態機械が囲み文字やエスケープ文字を判定する箇所を追った。列ずれは、入力に実在する文字とパーサーの既定値の衝突によるものだった。</p>

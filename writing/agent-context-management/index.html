@@ -25,8 +25,8 @@
   document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.content = color; });
 })();
 
-</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=14"><link rel="stylesheet" href="/liquid-nav.css?v=3">
-<script id="writing-messages" type="application/json">{"manual_copy": "浏览器未允许复制，请手动选中复制。", "link_copied": "文章链接已复制", "share_copied": "文章链接已复制，可以分享了", "share_failed": "暂时无法分享，请使用复制文章链接。", "copy_code": "复制代码", "copy_block": "复制代码块", "copied": "已复制 ✓", "code_copied": "代码已复制", "results": "共 {n} 篇文章", "matches": "找到 {n} 篇文章", "single_result": "共 1 篇文章", "single_match": "找到 1 篇文章", "filter_count": "筛选，已选 {n} 项", "filters": "筛选", "saved_position": "上次的位置", "estimate": "预计 {n} 分钟", "remaining": "预计剩余 {n} 分钟", "finished": "正文已读完"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=8" defer></script>
+</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=15"><link rel="stylesheet" href="/liquid-nav.css?v=3">
+<script id="writing-messages" type="application/json">{"manual_copy": "浏览器未允许复制，请手动选中复制。", "link_copied": "文章链接已复制", "share_copied": "文章链接已复制，可以分享了", "share_failed": "暂时无法分享，请使用复制文章链接。", "copy_code": "复制代码", "copy_block": "复制代码块", "copied": "已复制 ✓", "code_copied": "代码已复制", "results": "共 {n} 篇文章", "matches": "找到 {n} 篇文章", "single_result": "共 1 篇文章", "single_match": "找到 1 篇文章", "filter_count": "筛选，已选 {n} 项", "filters": "筛选", "saved_position": "上次的位置", "estimate": "预计 {n} 分钟", "remaining": "预计剩余 {n} 分钟", "finished": "正文已读完"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=9" defer></script>
 <link rel="stylesheet" href="/design.css?v=2"><script src="/ui.js?v=2" defer></script><script type="module" src="/photo-gallery.js?v=2"></script><link rel="stylesheet" href="/context-demos.css?v=1"><script src="/context-demos.js?v=1" defer></script><meta property="article:published_time" content="2026-11-13"><meta property="article:author" content="Denis Wen"><meta property="og:image" content="https://biubiuqiu.github.io/assets/hiking/originals/IMG_1909.jpeg"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Agent 如何在长任务里保持清醒：Claude Code、Pi 与 OpenCode 的上下文管理研究", "description": "从官方文档与固定源码快照出发，区分历史、上下文和记忆，推演可回放、有预算、能验证的上下文层。", "datePublished": "2026-11-13", "author": {"@type": "Person", "name": "Denis Wen", "url": "https://biubiuqiu.github.io/"}, "mainEntityOfPage": "https://biubiuqiu.github.io/writing/agent-context-management/", "image": "https://biubiuqiu.github.io/assets/hiking/originals/IMG_1909.jpeg", "wordCount": 5235, "timeRequired": "PT18M", "inLanguage": "zh-CN", "keywords": ["Agent", "上下文", "Claude Code"]}</script></head><body class="writing-page post-page">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="writing-header writing-width"><a class="writing-brand" href="/" aria-label="Denis Wen 首页">Denis Wen<span class="writing-brand-sub"> / 文章与笔记</span></a>
@@ -98,7 +98,7 @@
 <p><strong>以下是我的方案推演，不是对三款产品内部实现的描述。</strong>我会先建立可回放的数据结构，再加摘要能力。</p>
 <h3 id="section-13">4.1 保留事件，单独编译本轮输入<a class="heading-anchor" href="#section-13" aria-label="链接到：4.1 保留事件，单独编译本轮输入">#</a></h3>
 <p>会话事件只追加，较大的工具输出放在持久化工件里，事件保存引用。单独的上下文编译器，根据当前分支、任务状态、证据与预算生成请求。它可以省略内容，却不应偷偷销毁原始记录。</p>
-<pre><code>// 设计示例，不对应任何产品的现有接口
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">伪代码</span><button type="button" class="code-copy" hidden aria-label="复制代码块">复制代码</button></div><pre tabindex="0" role="region" aria-label="伪代码"><code>// 设计示例，不对应任何产品的现有接口
 SessionEvent {
   event_id, session_id, branch_id, parent_id,
   role, kind, content_ref, tool_call_id,
@@ -109,15 +109,15 @@ ContextCheckpoint {
   checkpoint_id, base_event_id, source_event_ids,
   summary_ref, retained_from_event_id,
   model_key, instructions_hash, projection_version
-}</code></pre>
+}</code></pre></div>
 <p>这里的 checkpoint 只描述会话上下文。文件系统检查点、进程恢复与外部 API 的执行记录需要各自的机制，不能由这张表替代。原始事件的保留也应遵守产品的数据删除和租户隔离规则，而不是无限制永久保存。</p>
 <h3 id="section-14">4.2 工具交换按完整单元处理<a class="heading-anchor" href="#section-14" aria-label="链接到：4.2 工具交换按完整单元处理">#</a></h3>
 <p>不能只按消息条数粗暴截断。一次 assistant tool call 和对应的结果需要共同参与边界判断；并行工具还可能有多个结果。若必须缩短结果，要保留工具 ID、状态、关键证据与取回方式，并让适配器保证 provider 所要求的消息结构合法。</p>
 <p>超大输出可以先持久化，再发送有范围的片段。编译器必须知道“截断了什么”；模型也应看到省略标记，而不是把不完整片段误认为全量结果。</p>
 <h3 id="section-15">4.3 预算由整次请求决定<a class="heading-anchor" href="#section-15" aria-label="链接到：4.3 预算由整次请求决定">#</a></h3><figure class="context-demo" id="demo-budget" data-context-demo="budget"><figcaption><span class="demo-kicker">交互图解 / 示意</span><h3>图 3：拖一拖日志大小，看看为什么会超窗</h3><p>假设总窗口 128k，预留输出与余量 24k，输入上限就是 104k。数字只用于理解预算。</p></figcaption><div class="demo-budget-summary"><strong>128k <small>总窗口</small></strong><span>− 24k 预留</span><strong>104k <small>输入上限</small></strong></div><div class="demo-budget-legend"><span>规则 12k</span><span>近期消息 24k</span><span>任务摘要 8k</span><span>日志 / 证据 <b data-evidence-label>16k</b></span></div><div class="demo-budget-track" role="img" aria-label="输入预算示意"><div class="budget-fixed" style="width:11.54%">规则</div><div class="budget-recent" style="width:23.08%">近期</div><div class="budget-summary" style="width:7.69%">摘要</div><div class="budget-evidence" style="width:15.38%">证据</div></div><div class="demo-budget-controls" hidden><label>日志 / 证据大小 <input type="range" min="8" max="96" step="4" value="16" aria-label="日志或证据大小，单位千 token"></label><div class="demo-presets"><button type="button" data-budget="16">普通日志 16k</button><button type="button" data-budget="80">超大日志 80k</button><button type="button" data-budget="8">只留引用与片段 8k</button></div></div><div class="demo-budget-status" role="status">输入 60k，尚余 44k。</div><p class="demo-explanation" aria-live="polite"></p><noscript><p>启用 JavaScript 后可播放动画。下方正文与图中初始状态可直接阅读。</p></noscript></figure>
 <p>我会分别计入固定指令与工具定义、任务状态、近期消息、检索证据，并为输出、工具增长和估算误差留空间。具体模型可能同时限制输入、输出和总窗口，适配层必须分别检查。</p>
-<pre><code>输入预算 = 模型可用窗口 - 本次输出预留 - 安全余量
-可裁剪历史预算 = 输入预算 - 固定指令 - 任务状态 - 近期内容 - 必要证据</code></pre>
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">纯文本</span><button type="button" class="code-copy" hidden aria-label="复制代码块">复制代码</button></div><pre tabindex="0" role="region" aria-label="纯文本"><code>输入预算 = 模型可用窗口 - 本次输出预留 - 安全余量
+可裁剪历史预算 = 输入预算 - 固定指令 - 任务状态 - 近期内容 - 必要证据</code></pre></div>
 <p>例如在一个假设的 128k 总窗口里，先为输出与余量留 24k，输入目标不超过 104k。再给固定内容 12k、近期内容 24k、状态摘要 8k、证据 16k，剩余约 44k 才可分配给其他历史。这只是预算演示，不是推荐阈值或实测结果。</p>
 <p>若固定内容已经过大，应减少常驻工具和指令；继续摘要剩下的一小段聊天，不会解决根因。若一次工具返回就足以越界，控制点还必须前移到工具输出进入下一轮之前。</p>
 <h3 id="section-16">4.4 工具结果可以有三种可见状态<a class="heading-anchor" href="#section-16" aria-label="链接到：4.4 工具结果可以有三种可见状态">#</a></h3>
@@ -126,7 +126,7 @@ ContextCheckpoint {
 <p>“最近十次工具调用”可以作为保护规则之一，却不能作为全部策略。十次大日志可能仍然超窗，而更早的一条用户限制反而最重要。</p>
 <h3 id="section-17">4.5 后台摘要用版本校验切入<a class="heading-anchor" href="#section-17" aria-label="链接到：4.5 后台摘要用版本校验切入">#</a></h3><figure class="context-demo" id="demo-background" data-context-demo="background"><figcaption><span class="demo-kicker">交互图解 / 示意</span><h3>图 4：摘要在后台写，新消息还在继续来</h3><p>这是本文的实现推演。勾选“期间切换分支”，再播放，看旧摘要为什么不能直接覆盖当前任务。</p></figcaption><label class="demo-branch-toggle" hidden><input type="checkbox"> 摘要生成期间，切换到另一条分支</label><div class="demo-background-grid"><section><h4>主会话</h4><div class="demo-main-events"><div class="demo-block is-full">分支 A · 已完成到 E100</div></div></section><section><h4>后台摘要任务</h4><div class="demo-candidate"><div class="demo-block">还未开始</div></div></section></div><div class="demo-checkpoint-result"><strong>切入结果</strong><div>等待安全边界</div></div><div class="demo-controls" hidden><button type="button" data-demo-action="prev">← 上一步</button><button type="button" class="demo-play" data-demo-action="play" aria-pressed="false">播放动画</button><button type="button" data-demo-action="next">下一步 →</button><button type="button" data-demo-action="reset">重置</button><span class="demo-count"></span></div><p class="demo-explanation" aria-live="polite"></p><noscript><p>启用 JavaScript 后可播放动画。下方正文与图中初始状态可直接阅读。</p></noscript></figure>
 <p>假设后台摘要只覆盖到事件 E100，它运行期间会话又产生了 E101 到 E108。正确的切入结果应保留这些新增事件；如果用户已经切换分支、修改目标或换了模型，原来的摘要还未必可以用。</p>
-<pre><code>snapshot = capture(branch, prefix_end, instructions_hash, model_key)
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">伪代码</span><button type="button" class="code-copy" hidden aria-label="复制代码块">复制代码</button></div><pre tabindex="0" role="region" aria-label="伪代码"><code>snapshot = capture(branch, prefix_end, instructions_hash, model_key)
 candidate = summarize(snapshot.events)
 
 at_next_safe_boundary:
@@ -134,7 +134,7 @@ at_next_safe_boundary:
     atomically_append_checkpoint(candidate, base=snapshot.prefix_end)
     keep_all_events_after(snapshot.prefix_end)
   else:
-    discard_or_recompute(candidate)</code></pre>
+    discard_or_recompute(candidate)</code></pre></div>
 <p>“安全边界”也要有定义：本设计会等待当前工具批次结算，并在请求编译前检查。候选摘要失败或不完整时，不覆盖旧检查点；持久化完成后再切换视图。这里需要版本号或比较并交换，而不是让两个异步任务同时改 messages。</p>
 <h3 id="section-18">4.6 提供有上限的失败恢复<a class="heading-anchor" href="#section-18" aria-label="链接到：4.6 提供有上限的失败恢复">#</a></h3>
 <p>如果压缩后下一轮仍超窗，我会先判断增长来自哪里：固定指令、单个附件，还是工具结果。恢复尝试必须有上限，并校验缩减前后的实际预算。不断“压缩—重发同一个超大输入”，只是把失败变成昂贵的循环。</p>

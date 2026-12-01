@@ -18,17 +18,18 @@
 - `styles.css`：白底/陶红浅色主题与炭黑深色主题，以及响应式排版。
 - `theme.js`：外观菜单、系统外观变化与跨标签页同步。
 - `src/theme-init.js`：首屏渲染前恢复主题，避免跨语言导航时闪烁。
-- `scripts/build.py`：仅依赖 Python 标准库的生成脚本，同时检查翻译字段是否完整。
+- `scripts/build.py`：生成静态页面并检查翻译字段，使用 Pygments 在构建时渲染代码高亮。文章原文沿用 HTML，代码示例可使用 <code>&lt;pre&gt;&lt;code class="language-python"&gt;…&lt;/code&gt;&lt;/pre&gt;</code> 标明语言。
 - `index.html`、`en/index.html`、`ja/index.html`、`sitemap.xml`：生成后的发布文件。
 - `favicon.svg`：标签页图标。
 
 修改模板或翻译后，在仓库根目录运行：
 
 ```bash
+python3 -m pip install -r requirements.txt
 python3 scripts/build.py
 ```
 
-将源文件和生成的 HTML 一起提交到 `main`，GitHub Pages 会自动发布。没有包管理依赖或前端构建工具。
+将源文件和生成的 HTML 一起提交到 `main`，GitHub Pages 会自动发布。
 
 ## 本地预览
 

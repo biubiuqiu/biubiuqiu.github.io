@@ -3,7 +3,7 @@
 
 <h2 id="loop">The smallest runtime: who decides what happens next?</h2>
 <p>Set networking and storage aside and a runtime can be as small as a loop. It gives the model the task, available tools and observations so far. The model can produce a final answer or request tools. The runtime checks the request, executes the tools, returns the observations and asks the model for its next decision. The plan can change as evidence arrives: after reading two PDFs, it may discover that the third is a scan, making OCR worthwhile. What the developer must define in advance are the allowed actions and stopping conditions.</p>
-<pre><code># Single-process pseudocode showing every exit from a decision turn
+<pre><code class="language-pseudocode"># Single-process pseudocode showing every exit from a decision turn
 while budget.allows_next_turn():
     reply = model.generate(context.build(run), tools.visible_to(run))
     if reply.requires_tools:
@@ -51,7 +51,7 @@ return run.stop_with_reason("budget_exhausted")</code></pre>
 <h2 id="recovery">The hardest milliseconds to recover: email accepted, receipt lost</h2>
 <p>The old worker sent a request to the mail service. Its replacement sees only local <code>dispatching</code> state. The request might never have arrived, or the service might have accepted it and lost the response in transit. Both outcomes leave identical local records. Even a perfect local transaction cannot distinguish them. To proceed safely, obtain another piece of evidence from outside: look up the receipt by stable operation ID, or retry with that ID under an atomic deduplication contract. <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS on caller-provided idempotency identifiers and retry semantics</a></p>
 <p>You can create this window yourself. Save the code below as <code>receipt.py</code> in an empty directory. Run <code>python receipt.py crash</code> followed by <code>python receipt.py</code>. A SQLite file stands in for a mail service that guarantees idempotency. <code>receipt.txt</code> represents the caller’s receipt. The first process exits after the service accepts the operation. The second should print <code>Same operation, accepted 1 time(s), receipt 1</code>. This experiment fixes the action and tenant. A production interface should also reject reuse of a key with different parameters and define how long deduplication records remain valid.</p>
-<pre><code>import sqlite3
+<pre><code class="language-python">import sqlite3
 import sys
 from pathlib import Path
 

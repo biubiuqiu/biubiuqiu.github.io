@@ -43,7 +43,7 @@
 <p><strong>以下は私自身の設計案で、3 製品の内部実装を説明するものではない。</strong>私ならまず再生可能なデータ構造を作り、その上に要約の仕組みを足す。</p>
 <h3>4.1 イベントを保存し、今回の入力は別に組み立てる</h3>
 <p>セッションイベントは追記専用とし、大きなツール出力は永続的な成果物として保存してイベントにはその参照を持たせる。独立したコンテキストコンパイラが、現在のブランチ、タスク状態、証拠と予算からリクエストを作る。入力から省略しても、元の記録を密かに消してはならない。</p>
-<pre><code>// 設計例。既存製品のインターフェースを示すものではない。
+<pre><code class="language-pseudocode">// 設計例。既存製品のインターフェースを示すものではない。
 SessionEvent {
   event_id, session_id, branch_id, parent_id,
   role, kind, content_ref, tool_call_id,
@@ -61,7 +61,7 @@ ContextCheckpoint {
 <p>巨大な出力は先に永続化し、範囲を指定した抜粋を渡せる。コンパイラはどこを切り捨てたか把握する必要がある。モデルにも省略を明示し、抜粋を完全な結果として扱わないようにする。</p>
 <h3>4.3 予算はリクエスト全体で決める</h3><figure class="context-demo" id="demo-budget" data-context-demo="budget"><figcaption><span class="demo-kicker">操作できる模式図</span><h3>図 3　ログの大きさを変えて、ウィンドウを超える条件を見る</h3><p>総ウィンドウが 128k、出力と余裕分に 24k を予約すると、入力上限は 104k になる。予算の計算を示すための仮の数値である。</p></figcaption><div class="demo-budget-summary"><strong>128k <small>総ウィンドウ</small></strong><span>− 24k 予約</span><strong>104k <small>入力上限</small></strong></div><div class="demo-budget-legend"><span>ルール 12k</span><span>直近メッセージ 24k</span><span>タスク要約 8k</span><span>ログ／証拠 <b data-evidence-label>16k</b></span></div><div class="demo-budget-track" role="img" aria-label="入力予算の内訳"><div class="budget-fixed" style="width:11.54%">ルール</div><div class="budget-recent" style="width:23.08%">直近</div><div class="budget-summary" style="width:7.69%">要約</div><div class="budget-evidence" style="width:15.38%">証拠</div></div><div class="demo-budget-controls" hidden><label>ログ／証拠の大きさ <input type="range" min="8" max="96" step="4" value="16" aria-label="ログまたは証拠のサイズ（千トークン単位）"></label><div class="demo-presets"><button type="button" data-budget="16">通常のログ 16k</button><button type="button" data-budget="80">巨大なログ 80k</button><button type="button" data-budget="8">参照と抜粋のみ 8k</button></div></div><div class="demo-budget-status" role="status">入力 60k、残り 44k。</div><p class="demo-explanation" aria-live="polite"></p><noscript><p>JavaScript を有効にすると再生できる。無効のままでも図の初期状態と以下の本文は読める。</p></noscript></figure>
 <p>私は、固定の指示とツール定義、タスクの状態、直近のメッセージ、検索で得た証拠を別々に数える。出力、ツール結果の増加、見積もり誤差にも余裕を取る。モデルによっては入力、出力、総ウィンドウのそれぞれに上限があるので、アダプターで個別に確認する。</p>
-<pre><code>入力予算 = モデルの利用可能ウィンドウ − 今回の出力予約 − 安全余裕
+<pre><code class="language-text">入力予算 = モデルの利用可能ウィンドウ − 今回の出力予約 − 安全余裕
 削減可能な履歴の予算 = 入力予算 − 固定指示 − タスク状態 − 直近の内容 − 必要な証拠</code></pre>
 <p>例えば総ウィンドウを仮に 128k とし、出力と余裕分として 24k を取ると、入力の目標は最大 104k だ。固定部分に 12k、直近の内容に 24k、状態の要約に 8k、証拠に 16k を割り当てた後、その他の履歴に回せるのは約 44k になる。推奨しきい値や実測値ではない。</p>
 <p>固定部分が大きすぎるなら、常駐するツールや指示を削る。残った短い会話をさらに要約しても根本は解決しない。ツールが一度返すだけで上限を超える場合は、結果が次のターンに入る前の段階にも制御を置く必要がある。</p>
@@ -71,7 +71,7 @@ ContextCheckpoint {
 <p>「直近 10 回のツール呼び出し」は保護ルールの一つにはなるが、方針全体の代わりにはならない。巨大なログが 10 個あれば上限を超えうる一方、もっと前の一つのユーザー制約が最重要であることもある。</p>
 <h3>4.5 バックグラウンド要約はバージョンを確かめてから適用する</h3><figure class="context-demo" id="demo-background" data-context-demo="background"><figcaption><span class="demo-kicker">操作できる模式図</span><h3>図 4　要約を書いている間にも新しいメッセージは届く</h3><p>この図は本稿の設計案を示す。「生成中にブランチを切り替える」を選んで再生すると、古い要約で現在のタスクを上書きできない理由が分かる。</p></figcaption><label class="demo-branch-toggle" hidden><input type="checkbox"> 要約の生成中に別のブランチへ切り替える</label><div class="demo-background-grid"><section><h4>メインセッション</h4><div class="demo-main-events"><div class="demo-block is-full">ブランチ A · E100 まで完了</div></div></section><section><h4>バックグラウンドの要約タスク</h4><div class="demo-candidate"><div class="demo-block">開始前</div></div></section></div><div class="demo-checkpoint-result"><strong>適用結果</strong><div>安全に切り替えられる時点を待機中</div></div><div class="demo-controls" hidden><button type="button" data-demo-action="prev">← 戻る</button><button type="button" class="demo-play" data-demo-action="play" aria-pressed="false">再生</button><button type="button" data-demo-action="next">次へ →</button><button type="button" data-demo-action="reset">リセット</button><span class="demo-count"></span></div><p class="demo-explanation" aria-live="polite"></p><noscript><p>JavaScript を有効にすると再生できる。無効のままでも図の初期状態と以下の本文は読める。</p></noscript></figure>
 <p>バックグラウンド要約がイベント E100 までを対象とし、生成中に E101 から E108 までが追加されたとする。切り替え後も追加分はすべて保持する。ユーザーがブランチを移ったり、目標やモデルを替えたりしていれば、要約そのものも使えるとは限らない。</p>
-<pre><code>snapshot = capture(branch, prefix_end, instructions_hash, model_key)
+<pre><code class="language-pseudocode">snapshot = capture(branch, prefix_end, instructions_hash, model_key)
 candidate = summarize(snapshot.events)
 
 at_next_safe_boundary:

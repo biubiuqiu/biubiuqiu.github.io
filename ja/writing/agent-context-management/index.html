@@ -25,8 +25,8 @@
   document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.content = color; });
 })();
 
-</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=14"><link rel="stylesheet" href="/liquid-nav.css?v=3">
-<script id="writing-messages" type="application/json">{"manual_copy": "文字を選択して手動でコピーしてください。", "link_copied": "記事のリンクをコピーしました", "share_copied": "共有用リンクをコピーしました", "share_failed": "共有できません。記事のリンクをコピーしてください。", "copy_code": "コードをコピー", "copy_block": "コードブロックをコピー", "copied": "コピー済み ✓", "code_copied": "コードをコピーしました", "results": "全 {n} 件", "matches": "該当する記事 {n} 件", "single_result": "全 1 件", "single_match": "該当する記事 1 件", "filter_count": "絞り込み、{n} 件選択中", "filters": "絞り込み", "saved_position": "前回の位置", "estimate": "約 {n} 分", "remaining": "残り約 {n} 分", "finished": "読了"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=8" defer></script>
+</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=15"><link rel="stylesheet" href="/liquid-nav.css?v=3">
+<script id="writing-messages" type="application/json">{"manual_copy": "文字を選択して手動でコピーしてください。", "link_copied": "記事のリンクをコピーしました", "share_copied": "共有用リンクをコピーしました", "share_failed": "共有できません。記事のリンクをコピーしてください。", "copy_code": "コードをコピー", "copy_block": "コードブロックをコピー", "copied": "コピー済み ✓", "code_copied": "コードをコピーしました", "results": "全 {n} 件", "matches": "該当する記事 {n} 件", "single_result": "全 1 件", "single_match": "該当する記事 1 件", "filter_count": "絞り込み、{n} 件選択中", "filters": "絞り込み", "saved_position": "前回の位置", "estimate": "約 {n} 分", "remaining": "残り約 {n} 分", "finished": "読了"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=9" defer></script>
 <link rel="stylesheet" href="/design.css?v=2"><script src="/ui.js?v=2" defer></script><script type="module" src="/photo-gallery.js?v=2"></script><link rel="stylesheet" href="/context-demos.css?v=1"><script src="/ja/context-demos.js?v=1" defer></script><meta property="article:published_time" content="2026-11-13"><meta property="article:author" content="Denis Wen"><meta property="og:image" content="https://biubiuqiu.github.io/assets/hiking/originals/IMG_1909.jpeg"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "長いタスクでエージェントはどう文脈を保つのか：Claude Code・Pi・OpenCodeのコンテキスト管理", "description": "公式ドキュメントと特定時点のソースコードを手掛かりに、履歴、コンテキスト、メモリの役割を整理する。その上で、再生でき、使用量を管理でき、動作を検証できるコンテキスト層の設計を考える。", "datePublished": "2026-11-13", "author": {"@type": "Person", "name": "Denis Wen", "url": "https://biubiuqiu.github.io/"}, "mainEntityOfPage": "https://biubiuqiu.github.io/ja/writing/agent-context-management/", "image": "https://biubiuqiu.github.io/assets/hiking/originals/IMG_1909.jpeg", "wordCount": 7956, "timeRequired": "PT27M", "inLanguage": "ja", "keywords": ["エージェント", "コンテキスト", "Claude Code"]}</script></head><body class="writing-page post-page">
 <a class="skip-link" href="#main">本文へ移動</a>
 <header class="writing-header writing-width"><a class="writing-brand" href="/ja/" aria-label="Denis Wen ホーム">Denis Wen<span class="writing-brand-sub"> / 記事とノート</span></a>
@@ -98,7 +98,7 @@
 <p><strong>以下は私自身の設計案で、3 製品の内部実装を説明するものではない。</strong>私ならまず再生可能なデータ構造を作り、その上に要約の仕組みを足す。</p>
 <h3 id="section-13">4.1 イベントを保存し、今回の入力は別に組み立てる<a class="heading-anchor" href="#section-13" aria-label="この節へのリンク：4.1 イベントを保存し、今回の入力は別に組み立てる">#</a></h3>
 <p>セッションイベントは追記専用とし、大きなツール出力は永続的な成果物として保存してイベントにはその参照を持たせる。独立したコンテキストコンパイラが、現在のブランチ、タスク状態、証拠と予算からリクエストを作る。入力から省略しても、元の記録を密かに消してはならない。</p>
-<pre><code>// 設計例。既存製品のインターフェースを示すものではない。
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">擬似コード</span><button type="button" class="code-copy" hidden aria-label="コードブロックをコピー">コードをコピー</button></div><pre tabindex="0" role="region" aria-label="擬似コード"><code>// 設計例。既存製品のインターフェースを示すものではない。
 SessionEvent {
   event_id, session_id, branch_id, parent_id,
   role, kind, content_ref, tool_call_id,
@@ -109,15 +109,15 @@ ContextCheckpoint {
   checkpoint_id, base_event_id, source_event_ids,
   summary_ref, retained_from_event_id,
   model_key, instructions_hash, projection_version
-}</code></pre>
+}</code></pre></div>
 <p>このチェックポイントが記述するのは会話のコンテキストだけだ。ファイルシステムのチェックポイント、プロセスの復元、外部 API の実行記録にはそれぞれの仕組みが必要になる。原イベントも無期限に保存するのではなく、製品のデータ削除やテナント分離のルールに従う。</p>
 <h3 id="section-14">4.2 ツール呼び出しと結果を一組として扱う<a class="heading-anchor" href="#section-14" aria-label="この節へのリンク：4.2 ツール呼び出しと結果を一組として扱う">#</a></h3>
 <p>メッセージ数だけで機械的に打ち切ることはできない。アシスタントのツール呼び出しと対応する結果を一組として境界を決める。並列に呼べば結果も複数になりうる。結果を短縮する場合はツール ID、状態、重要な証拠と再取得方法を残し、アダプターでプロバイダーの要求するメッセージ構造を守る。</p>
 <p>巨大な出力は先に永続化し、範囲を指定した抜粋を渡せる。コンパイラはどこを切り捨てたか把握する必要がある。モデルにも省略を明示し、抜粋を完全な結果として扱わないようにする。</p>
 <h3 id="section-15">4.3 予算はリクエスト全体で決める<a class="heading-anchor" href="#section-15" aria-label="この節へのリンク：4.3 予算はリクエスト全体で決める">#</a></h3><figure class="context-demo" id="demo-budget" data-context-demo="budget"><figcaption><span class="demo-kicker">操作できる模式図</span><h3>図 3　ログの大きさを変えて、ウィンドウを超える条件を見る</h3><p>総ウィンドウが 128k、出力と余裕分に 24k を予約すると、入力上限は 104k になる。予算の計算を示すための仮の数値である。</p></figcaption><div class="demo-budget-summary"><strong>128k <small>総ウィンドウ</small></strong><span>− 24k 予約</span><strong>104k <small>入力上限</small></strong></div><div class="demo-budget-legend"><span>ルール 12k</span><span>直近メッセージ 24k</span><span>タスク要約 8k</span><span>ログ／証拠 <b data-evidence-label>16k</b></span></div><div class="demo-budget-track" role="img" aria-label="入力予算の内訳"><div class="budget-fixed" style="width:11.54%">ルール</div><div class="budget-recent" style="width:23.08%">直近</div><div class="budget-summary" style="width:7.69%">要約</div><div class="budget-evidence" style="width:15.38%">証拠</div></div><div class="demo-budget-controls" hidden><label>ログ／証拠の大きさ <input type="range" min="8" max="96" step="4" value="16" aria-label="ログまたは証拠のサイズ（千トークン単位）"></label><div class="demo-presets"><button type="button" data-budget="16">通常のログ 16k</button><button type="button" data-budget="80">巨大なログ 80k</button><button type="button" data-budget="8">参照と抜粋のみ 8k</button></div></div><div class="demo-budget-status" role="status">入力 60k、残り 44k。</div><p class="demo-explanation" aria-live="polite"></p><noscript><p>JavaScript を有効にすると再生できる。無効のままでも図の初期状態と以下の本文は読める。</p></noscript></figure>
 <p>私は、固定の指示とツール定義、タスクの状態、直近のメッセージ、検索で得た証拠を別々に数える。出力、ツール結果の増加、見積もり誤差にも余裕を取る。モデルによっては入力、出力、総ウィンドウのそれぞれに上限があるので、アダプターで個別に確認する。</p>
-<pre><code>入力予算 = モデルの利用可能ウィンドウ − 今回の出力予約 − 安全余裕
-削減可能な履歴の予算 = 入力予算 − 固定指示 − タスク状態 − 直近の内容 − 必要な証拠</code></pre>
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">プレーンテキスト</span><button type="button" class="code-copy" hidden aria-label="コードブロックをコピー">コードをコピー</button></div><pre tabindex="0" role="region" aria-label="プレーンテキスト"><code>入力予算 = モデルの利用可能ウィンドウ − 今回の出力予約 − 安全余裕
+削減可能な履歴の予算 = 入力予算 − 固定指示 − タスク状態 − 直近の内容 − 必要な証拠</code></pre></div>
 <p>例えば総ウィンドウを仮に 128k とし、出力と余裕分として 24k を取ると、入力の目標は最大 104k だ。固定部分に 12k、直近の内容に 24k、状態の要約に 8k、証拠に 16k を割り当てた後、その他の履歴に回せるのは約 44k になる。推奨しきい値や実測値ではない。</p>
 <p>固定部分が大きすぎるなら、常駐するツールや指示を削る。残った短い会話をさらに要約しても根本は解決しない。ツールが一度返すだけで上限を超える場合は、結果が次のターンに入る前の段階にも制御を置く必要がある。</p>
 <h3 id="section-16">4.4 ツール結果の見え方を 3 段階に分ける<a class="heading-anchor" href="#section-16" aria-label="この節へのリンク：4.4 ツール結果の見え方を 3 段階に分ける">#</a></h3>
@@ -126,7 +126,7 @@ ContextCheckpoint {
 <p>「直近 10 回のツール呼び出し」は保護ルールの一つにはなるが、方針全体の代わりにはならない。巨大なログが 10 個あれば上限を超えうる一方、もっと前の一つのユーザー制約が最重要であることもある。</p>
 <h3 id="section-17">4.5 バックグラウンド要約はバージョンを確かめてから適用する<a class="heading-anchor" href="#section-17" aria-label="この節へのリンク：4.5 バックグラウンド要約はバージョンを確かめてから適用する">#</a></h3><figure class="context-demo" id="demo-background" data-context-demo="background"><figcaption><span class="demo-kicker">操作できる模式図</span><h3>図 4　要約を書いている間にも新しいメッセージは届く</h3><p>この図は本稿の設計案を示す。「生成中にブランチを切り替える」を選んで再生すると、古い要約で現在のタスクを上書きできない理由が分かる。</p></figcaption><label class="demo-branch-toggle" hidden><input type="checkbox"> 要約の生成中に別のブランチへ切り替える</label><div class="demo-background-grid"><section><h4>メインセッション</h4><div class="demo-main-events"><div class="demo-block is-full">ブランチ A · E100 まで完了</div></div></section><section><h4>バックグラウンドの要約タスク</h4><div class="demo-candidate"><div class="demo-block">開始前</div></div></section></div><div class="demo-checkpoint-result"><strong>適用結果</strong><div>安全に切り替えられる時点を待機中</div></div><div class="demo-controls" hidden><button type="button" data-demo-action="prev">← 戻る</button><button type="button" class="demo-play" data-demo-action="play" aria-pressed="false">再生</button><button type="button" data-demo-action="next">次へ →</button><button type="button" data-demo-action="reset">リセット</button><span class="demo-count"></span></div><p class="demo-explanation" aria-live="polite"></p><noscript><p>JavaScript を有効にすると再生できる。無効のままでも図の初期状態と以下の本文は読める。</p></noscript></figure>
 <p>バックグラウンド要約がイベント E100 までを対象とし、生成中に E101 から E108 までが追加されたとする。切り替え後も追加分はすべて保持する。ユーザーがブランチを移ったり、目標やモデルを替えたりしていれば、要約そのものも使えるとは限らない。</p>
-<pre><code>snapshot = capture(branch, prefix_end, instructions_hash, model_key)
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">擬似コード</span><button type="button" class="code-copy" hidden aria-label="コードブロックをコピー">コードをコピー</button></div><pre tabindex="0" role="region" aria-label="擬似コード"><code>snapshot = capture(branch, prefix_end, instructions_hash, model_key)
 candidate = summarize(snapshot.events)
 
 at_next_safe_boundary:
@@ -134,7 +134,7 @@ at_next_safe_boundary:
     atomically_append_checkpoint(candidate, base=snapshot.prefix_end)
     keep_all_events_after(snapshot.prefix_end)
   else:
-    discard_or_recompute(candidate)</code></pre>
+    discard_or_recompute(candidate)</code></pre></div>
 <p>「安全に切り替えられる時点」も定義しておく。この案では実行中のツールのバッチが完了するのを待ち、リクエストを組み立てる前に検査する。候補が失敗したり不完全だったりすれば前のチェックポイントを保ち、永続化が完了してからビューを替える。二つの非同期タスクが同時に messages を書き換えないよう、バージョン番号や compare-and-swap が必要だ。</p>
 <h3 id="section-18">4.6 復旧の試行回数に上限を設ける<a class="heading-anchor" href="#section-18" aria-label="この節へのリンク：4.6 復旧の試行回数に上限を設ける">#</a></h3>
 <p>圧縮しても次のターンがウィンドウを超えるなら、まず増加の原因が固定指示、単一の添付ファイル、ツール結果のどれかを調べる。復旧回数に上限を設け、削減前後の実際の予算を確認する。「圧縮して同じ巨大な入力を再送」を繰り返すと、一度の失敗が高価なループになる。</p>

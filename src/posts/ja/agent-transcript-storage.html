@@ -3,7 +3,7 @@
 
 <h2 id="unit">一行には何を入れるか。ツール呼び出しから考える</h2>
 <p>注文検索の呼び出し ID を <code>q7</code>、起票を <code>t8</code> とする。プラットフォームは一回の実行を次の六項目として記録できる。通番はセッション内の順序を、呼び出し ID は一回のツール操作を識別する。</p>
-<pre><code>通番   種別                記録する内容
+<pre><code class="language-output">通番   種別                記録する内容
 41     user.message        昨夜失敗した注文を調べ、異常のあるバッチを一件のチケットにまとめて
 42     tool.call     q7    query_orders、対象の時間帯と検索条件
 43     tool.result   q7    異常は 3 バッチ、明細オブジェクト A、その版とチェックサム
@@ -23,7 +23,7 @@
 <h3 id="openai">OpenAI Agents SDK：履歴を残しながら、モデルが読む内容を選ぶ</h3>
 <p>Python SDK では <code>SQLiteSession("orders-17", "sessions.db")</code> を使えば、同一セッションで複数回実行した <code>Runner.run</code> の履歴が残る。ファイルパスは明示したい。既定のメモリ上のデータベースはプロセス終了時に消えるからだ。Session には <code>get_items</code>、<code>add_items</code> などがある。<code>RunConfig.session_input_callback</code> を使うと、モデル呼び出し前に取得済みの履歴と今回の入力を組み合わせられる。古い項目の一部を除外しても、残した古い項目が新規履歴として再度追記されることはない。<a href="https://openai.github.io/openai-agents-python/sessions/">Session と入力の結合</a> · <a href="https://openai.github.io/openai-agents-python/ref/memory/sqlite_session/">SQLiteSession の永続化パラメーター</a></p>
 <p>次の二回の呼び出しは別々のプロセスで実行できる。両方に同じ <code>agent</code> が設定され、同じデータベースファイルにアクセスできることが前提だ。二回目は同じセッション ID で履歴を取り出す。</p>
-<pre><code>from agents import Runner, SQLiteSession
+<pre><code class="language-python">from agents import Runner, SQLiteSession
 
 # 最初のターン。検索ツールは要約、バッチ ID、明細への参照を返す。
 session = SQLiteSession("orders-17", "orders.db")
@@ -36,7 +36,7 @@ answer = await Runner.run(agent, "二つ目のバッチの失敗原因は一つ�
 
 <h2 id="layout">PostgreSQL とオブジェクトストレージの境界</h2>
 <p>企業向けプラットフォームに戻ろう。私ならまず次の論理テーブルを実装する。イベント ID はプラットフォームが生成し、同じ書き込みを再試行するときは同じ ID を使う。ツール呼び出し ID は一回の run の中で解釈できるが、監査と障害調査には、どのテナント、セッション、run に属するかも必要だ。</p>
-<pre><code>transcript_item
+<pre><code class="language-text">transcript_item
   tenant_id, session_id, seq         セッション内でコミットした順序
   event_id, run_id, kind, call_id    重複排除、所属、呼び出しと結果の対応
   payload_jsonb                     メッセージ本文、または短いプレビューと成果物の情報
@@ -50,7 +50,7 @@ answer = await Runner.run(agent, "二つ目のバッチの失敗原因は一つ�
 
 <h2 id="cost">データベースが小さくなった後、データはどこにあるか</h2>
 <p>一日 10,000 回実行し、一回につき平均 1 KB の記録が 20 件、さらに 2 MB のツール結果が一件あるとする。単位は十進法、一か月は 30 日として、非圧縮の論理データ量を計算する。索引、WAL、レプリカ、バックアップ、オブジェクトのリクエスト料金、通信費は別途測定する。</p>
-<pre><code>小さな記録   10,000 × 20 × 1 KB × 30  =   6 GB/月
+<pre><code class="language-text">小さな記録   10,000 × 20 × 1 KB × 30  =   6 GB/月
 大きな結果   10,000 ×  1 × 2 MB × 30  = 600 GB/月
 項目数       10,000 × 20 × 30         = 600 万件/月</code></pre>
 <p>大きな結果をインラインに置くと、データベースは月約 606 GB を受け持つ。外に出すとデータベースは月約 6 GB と参照、オブジェクトストレージは月約 600 GB を受け持つ。総量はほぼ同じだ。利点は、直近の会話を開くときに軽量な索引と該当ページを読むだけで済み、ホットデータベースのバックアップに毎回大きな結果まで含めずに済むことだ。明細の永久保存を約束すれば、毎月 600 GB ずつ積み上がる分の費用はやはり発生する。</p>

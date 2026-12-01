@@ -15,14 +15,18 @@
   document.querySelectorAll('[data-copy-link]').forEach(function(b){b.addEventListener('click',async function(){if(await copy(document.querySelector('link[rel=canonical]').href))toast(messages.link_copied);});});
   var share=document.querySelector('[data-share]');
   if(share)share.addEventListener('click',async function(){var url=document.querySelector('link[rel=canonical]').href;try{if(navigator.share)await navigator.share({title:document.querySelector('h1').textContent,url:url});else if(await copy(url))toast(messages.share_copied);}catch(e){if(e.name!=='AbortError')toast(messages.share_failed);}});
-  document.querySelectorAll('.article-body pre').forEach(function(pre){
-    if(pre.closest('figure,.context-demo'))return;
-    var code=pre.querySelector('code');if(!code)return;
-    var bar=document.createElement('div');bar.className='code-toolbar';
-    var label=document.createElement('span');var lang=(code.className.match(/language-([\w-]+)/)||[])[1];label.textContent=lang||'CODE';
-    var button=document.createElement('button');button.type='button';button.textContent=messages.copy_code;button.setAttribute('aria-label',messages.copy_block);
-    button.addEventListener('click',async function(){if(await copy(code.textContent)){button.textContent=messages.copied;toast(messages.code_copied);setTimeout(function(){button.textContent=messages.copy_code;},1800);}});
-    bar.append(label,button);pre.before(bar);
+  document.querySelectorAll('.code-window').forEach(function (block) {
+    const button = block.querySelector('.code-copy');
+    const code = block.querySelector('pre code');
+    let reset;
+    button.hidden = false;
+    button.addEventListener('click', async function () {
+      if (!await copy(code.textContent)) return;
+      clearTimeout(reset);
+      button.textContent = messages.copied;
+      toast(messages.code_copied);
+      reset = setTimeout(() => { button.textContent = messages.copy_code; }, 1800);
+    });
   });
   // A handoff is scoped to one tab and consumed by the intended destination.
   const handoffKey = 'writing.archiveNavigation';

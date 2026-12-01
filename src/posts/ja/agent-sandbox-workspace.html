@@ -16,7 +16,7 @@
 <h2 id="sandbox-task">2. 依頼から納品できるファイルまでを追う</h2>
 <figure class="context-demo sandbox-lab" id="sandbox-task-demo" data-sandbox-demo="task"><figcaption><span class="demo-kicker">ステップごとのアニメーション／実例</span><h3>図1　モデルが計画し、作業環境が実行し、結果がモデルに戻る</h3><p>「次へ」または「再生」を選ぶ。例の CSV には 120、80、300 の注文が3件あり、合計は500。アニメーションは手順の説明で、実際のコマンドは実行しない。</p></figcaption><div class="sandbox-stage-list"><span>理解</span><span>準備</span><span>計算</span><span>照合</span></div><div class="sandbox-task-panels"><section><h4>モデル／ランタイム</h4><div class="sandbox-thought">ユーザーの依頼：注文金額を集計し、サマリーファイルを作成する。</div></section><section class="sandbox-workbench"><h4>作業環境 · workspace-demo</h4><div class="sandbox-file-list">入力：orders.csv</div><div class="sandbox-process">プロセス：未起動</div></section></div><div class="sandbox-observation"><strong>モデルに返る観測結果</strong><pre>未実行。集計が終わったとはいえない。</pre></div><div class="demo-controls" hidden><button type="button" data-sandbox-action="prev">← 前へ</button><button type="button" class="demo-play" data-sandbox-action="play">再生</button><button type="button" data-sandbox-action="next">次へ →</button><button type="button" data-sandbox-action="reset">リセット</button><span class="demo-count">1 / 4</span></div><p class="demo-explanation" aria-live="polite">集計条件を決めてから実行環境を呼び出す。</p></figure>
 <p>この例では、モデルが全行を暗算する必要はない。それでもデータを理解し、適切なプログラムを提案し、実行結果に応じて調整する必要がある。エラーも新しい観測結果だ。正常終了後も、ファイルの存在、行数、集計条件を確認する。</p>
-<pre><code># カレントディレクトリに orders.csv があり、金額は整数の人民元とする
+<pre><code class="language-python"># カレントディレクトリに orders.csv があり、金額は整数の人民元とする
 import csv
 from pathlib import Path
 
@@ -67,7 +67,7 @@ print({"order_count": len(rows), "total_amount": total})</code></pre>
 <p><strong>実装案。</strong>長期的なファイル所有権を短命な実行インスタンスから切り離す。ユーザーに永続的なファイル領域を持たせ、タスクには制約付きの作業ディレクトリか独立した実行インスタンスを割り当てる。セッションごとのサブディレクトリは整理には役立つが、ディレクトリ間のアクセス制限はランタイムと OS が実施する必要がある。</p>
 <h2 id="runtime-design">7. 作業環境にツール呼び出しをつなぐ</h2>
 <p>自分で実装するなら、モデルには安定したツールの意味を提示し、実機の特定はランタイムに任せる。たとえば次のようになる。</p>
-<pre><code>{
+<pre><code class="language-json">{
   "workspace_id": "ws-demo",
   "operation": "exec",
   "command": ["python", "analyze.py"],

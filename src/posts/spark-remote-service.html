@@ -7,7 +7,7 @@
 <ol><li>调用方提供数据库、SQL 和是否需要返回查询结果等信息。</li><li>执行服务初始化 <code>SparkSession</code>，连接 Hive Metastore。</li><li>执行 SQL，将结果转换为字段名与行数据，或者返回执行状态。</li></ol>
 <h2>SparkSession 的初始化</h2>
 <p>原文使用的初始化方式如下。具体配置值由外部参数提供：</p>
-<pre><code>SparkSession sparkSession = SparkSession.builder()
+<pre><code class="language-java">SparkSession sparkSession = SparkSession.builder()
     .appName(sparkProperties.getAppName())
     .config("spark.ui.port", sparkProperties.getUiPort())
     .config("hive.metastore.uris", sparkProperties.getMetastoreUris())
@@ -19,7 +19,7 @@
 <p>原文特别记录了 Hive Metastore 的版本兼容问题：遇到 <code>Invalid method name: 'get_table_req'</code> 时，需要检查所连接的 Metastore 版本及对应的客户端 JAR 配置，而不是只看 SQL 本身。</p>
 <h2>如何返回结果</h2>
 <p>查询结果是 <code>Dataset&lt;Row&gt;</code>。原文从中取出列名，将每行转成字符串列表，最终封装成字段列表、数据列表和执行状态返回。示例限制最多收集五千行结果：</p>
-<pre><code>Dataset&lt;Row&gt; result = sparkSession.sql(sql).limit(5000);
+<pre><code class="language-java">Dataset&lt;Row&gt; result = sparkSession.sql(sql).limit(5000);
 String[] columns = result.columns();
 List&lt;Row&gt; rows = result.collectAsList();</code></pre>
 <p>这里保留的是原文的核心实现思路。独立服务还需要考虑鉴权、可执行语句范围、并发会话、超时和结果大小等边界，原文并未完整覆盖这些部分。</p>

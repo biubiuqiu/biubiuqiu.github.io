@@ -3,7 +3,7 @@
 
 <h2 id="loop">最小のランタイムで、次の一手を決めるのは誰か</h2>
 <p>ネットワークとストレージをいったん脇に置けば、ランタイムは一つのループにまで小さくできる。タスク、使えるツール、既に分かった結果をモデルに渡す。モデルは最終回答を出すか、ツールの実行を要求する。ランタイムはその要求を検査し、ツールを実行し、観察結果をモデルへ返して次の判断を仰ぐ。モデルは途中で計画を変えられる。二つの PDF を読んで、三つ目がスキャン画像だと気づいた段階で初めて OCR を呼べばよい。開発者が先に定義しておくのは、許可される操作と停止条件だ。</p>
-<pre><code># 一つのプロセスで動く疑似コード。意思決定の一ターンにあるすべての出口を示す。
+<pre><code class="language-pseudocode"># 一つのプロセスで動く疑似コード。意思決定の一ターンにあるすべての出口を示す。
 while budget.allows_next_turn():
     reply = model.generate(context.build(run), tools.visible_to(run))
     if reply.requires_tools:
@@ -51,7 +51,7 @@ return run.stop_with_reason("budget_exhausted")</code></pre>
 <h2 id="recovery">復旧が最も難しい数ミリ秒：送信は受理され、受付記録が消えた</h2>
 <p>旧ワーカーはメールサービスに要求を送ったが、新ワーカーに見えるのはローカルの <code>dispatching</code> だけだ。要求は届いていないかもしれないし、サービスが受理した後、応答だけが途中で失われたかもしれない。ローカルの記録はどちらも全く同じだ。どれほど厳密なローカルトランザクションでも区別できない。安全に進めるには外部からもう一つ情報を得る。例えば、固定の操作番号で受付を照会するか、同じ番号で再試行し、先方に原子的に重複を除いてもらう。<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">呼び出し元が指定する冪等識別子と再試行の意味を解説した AWS の記事</a></p>
 <p>この隙間は手元でも作れる。次のコードを空のディレクトリに <code>receipt.py</code> として保存し、<code>python receipt.py crash</code>、続けて <code>python receipt.py</code> を実行する。SQLite ファイルは冪等性を保証するメールサービスの代役で、<code>receipt.txt</code> は呼び出し元が持つ受付記録だ。初回はサービスが受理した後に終了し、二回目には <code>同一操作の受付件数 1、受付番号 1</code> と表示されるはずだ。実験では操作を固定し、テナントも一つにしている。本番の API では同じキーで異なる引数を受け付けず、重複排除記録の有効期限も決める必要がある。</p>
-<pre><code>import sqlite3
+<pre><code class="language-python">import sqlite3
 import sys
 from pathlib import Path
 

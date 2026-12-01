@@ -25,8 +25,8 @@
   document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.content = color; });
 })();
 
-</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=14"><link rel="stylesheet" href="/liquid-nav.css?v=3">
-<script id="writing-messages" type="application/json">{"manual_copy": "文字を選択して手動でコピーしてください。", "link_copied": "記事のリンクをコピーしました", "share_copied": "共有用リンクをコピーしました", "share_failed": "共有できません。記事のリンクをコピーしてください。", "copy_code": "コードをコピー", "copy_block": "コードブロックをコピー", "copied": "コピー済み ✓", "code_copied": "コードをコピーしました", "results": "全 {n} 件", "matches": "該当する記事 {n} 件", "single_result": "全 1 件", "single_match": "該当する記事 1 件", "filter_count": "絞り込み、{n} 件選択中", "filters": "絞り込み", "saved_position": "前回の位置", "estimate": "約 {n} 分", "remaining": "残り約 {n} 分", "finished": "読了"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=8" defer></script>
+</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=15"><link rel="stylesheet" href="/liquid-nav.css?v=3">
+<script id="writing-messages" type="application/json">{"manual_copy": "文字を選択して手動でコピーしてください。", "link_copied": "記事のリンクをコピーしました", "share_copied": "共有用リンクをコピーしました", "share_failed": "共有できません。記事のリンクをコピーしてください。", "copy_code": "コードをコピー", "copy_block": "コードブロックをコピー", "copied": "コピー済み ✓", "code_copied": "コードをコピーしました", "results": "全 {n} 件", "matches": "該当する記事 {n} 件", "single_result": "全 1 件", "single_match": "該当する記事 1 件", "filter_count": "絞り込み、{n} 件選択中", "filters": "絞り込み", "saved_position": "前回の位置", "estimate": "約 {n} 分", "remaining": "残り約 {n} 分", "finished": "読了"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=9" defer></script>
 <link rel="stylesheet" href="/design.css?v=2"><script src="/ui.js?v=2" defer></script><script type="module" src="/photo-gallery.js?v=2"></script><link rel="stylesheet" href="/context-demos.css?v=1"><link rel="stylesheet" href="/sandbox-demos.css?v=1"><script src="/ja/sandbox-demos.js?v=1" defer></script><meta property="article:published_time" content="2026-11-14"><meta property="article:author" content="Denis Wen"><meta property="og:image" content="https://biubiuqiu.github.io/assets/hiking/originals/IMG_2269.jpeg"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "なぜエージェントにサンドボックスが必要なのか：実行環境から成果物まで", "description": "モデルが手順を立てたあと、プログラムはどこで動くのか。ファイル、プロセス、依存関係、状態という切り口から、サンドボックスがエージェントの手の届く仕事をどう広げるかを考える。", "datePublished": "2026-11-14", "author": {"@type": "Person", "name": "Denis Wen", "url": "https://biubiuqiu.github.io/"}, "mainEntityOfPage": "https://biubiuqiu.github.io/ja/writing/agent-sandbox-workspace/", "image": "https://biubiuqiu.github.io/assets/hiking/originals/IMG_2269.jpeg", "wordCount": 6286, "timeRequired": "PT21M", "inLanguage": "ja", "keywords": ["エージェント", "サンドボックス", "ランタイム"]}</script></head><body class="writing-page post-page">
 <a class="skip-link" href="#main">本文へ移動</a>
 <header class="writing-header writing-width"><a class="writing-brand" href="/ja/" aria-label="Denis Wen ホーム">Denis Wen<span class="writing-brand-sub"> / 記事とノート</span></a>
@@ -71,19 +71,19 @@
 <h2 id="sandbox-task">2. 依頼から納品できるファイルまでを追う<a class="heading-anchor" href="#sandbox-task" aria-label="この節へのリンク：2. 依頼から納品できるファイルまでを追う">#</a></h2>
 <figure class="context-demo sandbox-lab" id="sandbox-task-demo" data-sandbox-demo="task"><figcaption><span class="demo-kicker">ステップごとのアニメーション／実例</span><h3>図1　モデルが計画し、作業環境が実行し、結果がモデルに戻る</h3><p>「次へ」または「再生」を選ぶ。例の CSV には 120、80、300 の注文が3件あり、合計は500。アニメーションは手順の説明で、実際のコマンドは実行しない。</p></figcaption><div class="sandbox-stage-list"><span>理解</span><span>準備</span><span>計算</span><span>照合</span></div><div class="sandbox-task-panels"><section><h4>モデル／ランタイム</h4><div class="sandbox-thought">ユーザーの依頼：注文金額を集計し、サマリーファイルを作成する。</div></section><section class="sandbox-workbench"><h4>作業環境 · workspace-demo</h4><div class="sandbox-file-list">入力：orders.csv</div><div class="sandbox-process">プロセス：未起動</div></section></div><div class="sandbox-observation"><strong>モデルに返る観測結果</strong><pre>未実行。集計が終わったとはいえない。</pre></div><div class="demo-controls" hidden><button type="button" data-sandbox-action="prev">← 前へ</button><button type="button" class="demo-play" data-sandbox-action="play">再生</button><button type="button" data-sandbox-action="next">次へ →</button><button type="button" data-sandbox-action="reset">リセット</button><span class="demo-count">1 / 4</span></div><p class="demo-explanation" aria-live="polite">集計条件を決めてから実行環境を呼び出す。</p></figure>
 <p>この例では、モデルが全行を暗算する必要はない。それでもデータを理解し、適切なプログラムを提案し、実行結果に応じて調整する必要がある。エラーも新しい観測結果だ。正常終了後も、ファイルの存在、行数、集計条件を確認する。</p>
-<pre><code># カレントディレクトリに orders.csv があり、金額は整数の人民元とする
-import csv
-from pathlib import Path
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">Python</span><button type="button" class="code-copy" hidden aria-label="コードブロックをコピー">コードをコピー</button></div><pre tabindex="0" role="region" aria-label="Python"><code><span class="syntax-comment"># カレントディレクトリに orders.csv があり、金額は整数の人民元とする</span>
+<span class="syntax-keyword">import</span> csv
+<span class="syntax-keyword">from</span> pathlib <span class="syntax-keyword">import</span> Path
 
-with open("orders.csv", newline="", encoding="utf-8") as f:
-    rows = list(csv.DictReader(f))
+<span class="syntax-keyword">with</span> <span class="syntax-function">open</span>(<span class="syntax-string">"</span><span class="syntax-string">orders.csv</span><span class="syntax-string">"</span>, newline=<span class="syntax-string">"</span><span class="syntax-string">"</span>, encoding=<span class="syntax-string">"</span><span class="syntax-string">utf-8</span><span class="syntax-string">"</span>) <span class="syntax-keyword">as</span> f:
+    rows = <span class="syntax-function">list</span>(csv.DictReader(f))
 
-total = sum(int(row["amount"]) for row in rows)
-Path("summary.csv").write_text(
-    f"order_count,total_amount\n{len(rows)},{total}\n",
-    encoding="utf-8",
+total = <span class="syntax-function">sum</span>(<span class="syntax-function">int</span>(row[<span class="syntax-string">"</span><span class="syntax-string">amount</span><span class="syntax-string">"</span>]) <span class="syntax-keyword">for</span> row in rows)
+Path(<span class="syntax-string">"</span><span class="syntax-string">summary.csv</span><span class="syntax-string">"</span>).write_text(
+    <span class="syntax-string">f</span><span class="syntax-string">"</span><span class="syntax-string">order_count,total_amount</span><span class="syntax-string">\n</span><span class="syntax-string">{</span><span class="syntax-function">len</span>(rows)<span class="syntax-string">}</span><span class="syntax-string">,</span><span class="syntax-string">{</span>total<span class="syntax-string">}</span><span class="syntax-string">\n</span><span class="syntax-string">"</span>,
+    encoding=<span class="syntax-string">"</span><span class="syntax-string">utf-8</span><span class="syntax-string">"</span>,
 )
-print({"order_count": len(rows), "total_amount": total})</code></pre>
+<span class="syntax-function">print</span>({<span class="syntax-string">"</span><span class="syntax-string">order_count</span><span class="syntax-string">"</span>: <span class="syntax-function">len</span>(rows), <span class="syntax-string">"</span><span class="syntax-string">total_amount</span><span class="syntax-string">"</span>: total})</code></pre></div>
 <p>このデータで期待する結果は3件、500元。実データに小数金額、欠損値、重複注文、複数通貨が含まれるなら、それぞれの処理規則と検証が要る。例には本番用の検証を含めていない。生成したファイルはまだ作業環境にあり、ダウンロードや成果物 API を通してユーザーに届ける必要がある。</p>
 <h2 id="workspace-parts">3. この「コンピューター」は何を提供するのか<a class="heading-anchor" href="#workspace-parts" aria-label="この節へのリンク：3. この「コンピューター」は何を提供するのか">#</a></h2>
 <p>ディレクトリにはファイルを置ける。しかし、プロセスの実行場所、依存関係の供給元、接続できるネットワーク、資源の制限主体はディレクトリだけでは決まらない。作業環境を五つの機能に分けてみよう。</p>
@@ -122,14 +122,14 @@ print({"order_count": len(rows), "total_amount": total})</code></pre>
 <p><strong>実装案。</strong>長期的なファイル所有権を短命な実行インスタンスから切り離す。ユーザーに永続的なファイル領域を持たせ、タスクには制約付きの作業ディレクトリか独立した実行インスタンスを割り当てる。セッションごとのサブディレクトリは整理には役立つが、ディレクトリ間のアクセス制限はランタイムと OS が実施する必要がある。</p>
 <h2 id="runtime-design">7. 作業環境にツール呼び出しをつなぐ<a class="heading-anchor" href="#runtime-design" aria-label="この節へのリンク：7. 作業環境にツール呼び出しをつなぐ">#</a></h2>
 <p>自分で実装するなら、モデルには安定したツールの意味を提示し、実機の特定はランタイムに任せる。たとえば次のようになる。</p>
-<pre><code>{
-  "workspace_id": "ws-demo",
-  "operation": "exec",
-  "command": ["python", "analyze.py"],
-  "cwd": "/workspace",
-  "timeout_ms": 30000,
-  "request_id": "run-demo-1"
-}</code></pre>
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">JSON</span><button type="button" class="code-copy" hidden aria-label="コードブロックをコピー">コードをコピー</button></div><pre tabindex="0" role="region" aria-label="JSON"><code>{
+  <span class="syntax-key">"workspace_id"</span>: <span class="syntax-string">"ws-demo"</span>,
+  <span class="syntax-key">"operation"</span>: <span class="syntax-string">"exec"</span>,
+  <span class="syntax-key">"command"</span>: [<span class="syntax-string">"python"</span>, <span class="syntax-string">"analyze.py"</span>],
+  <span class="syntax-key">"cwd"</span>: <span class="syntax-string">"/workspace"</span>,
+  <span class="syntax-key">"timeout_ms"</span>: <span class="syntax-number">30000</span>,
+  <span class="syntax-key">"request_id"</span>: <span class="syntax-string">"run-demo-1"</span>
+}</code></pre></div>
 <p>これは独自インターフェースの例だ。認証済みの主体を、その主体がアクセス可能な作業環境に結び付ける。クライアントから渡された ID だけではアクセスを認めない。<code>request_id</code>  も呼び出しを関連付ける識別子にすぎない。サーバーが重複排除と副作用の記録を規定して初めて、冪等性に使える。</p>
 <p>実行サービスは環境が準備できたか、コマンドが継続中か、終了コード、出力の切り詰め、成果物の場所、キャンセル後に子プロセスを片付けたかを答える。後続操作を正しい環境へ送るルーティングも要る。複数の実行者が引き継ぎ得るなら、リースなどの並行制御で二重実行を防ぐ。</p>
 <p>目標の解釈、モデルへの要求、コンテキスト選択、タスクの進行は外部ランタイムに置ける。サンドボックスは配信された計算とその状態を受け持つ。明確なインターフェースでつなぐことで個別に増減でき、障害がモデル、配信、実行のどこにあったかも追いやすい。</p>

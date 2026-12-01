@@ -43,7 +43,7 @@
 <p><strong>以下是我的方案推演，不是对三款产品内部实现的描述。</strong>我会先建立可回放的数据结构，再加摘要能力。</p>
 <h3>4.1 保留事件，单独编译本轮输入</h3>
 <p>会话事件只追加，较大的工具输出放在持久化工件里，事件保存引用。单独的上下文编译器，根据当前分支、任务状态、证据与预算生成请求。它可以省略内容，却不应偷偷销毁原始记录。</p>
-<pre><code>// 设计示例，不对应任何产品的现有接口
+<pre><code class="language-pseudocode">// 设计示例，不对应任何产品的现有接口
 SessionEvent {
   event_id, session_id, branch_id, parent_id,
   role, kind, content_ref, tool_call_id,
@@ -61,7 +61,7 @@ ContextCheckpoint {
 <p>超大输出可以先持久化，再发送有范围的片段。编译器必须知道“截断了什么”；模型也应看到省略标记，而不是把不完整片段误认为全量结果。</p>
 <h3>4.3 预算由整次请求决定</h3><figure class="context-demo" id="demo-budget" data-context-demo="budget"><figcaption><span class="demo-kicker">交互图解 / 示意</span><h3>图 3：拖一拖日志大小，看看为什么会超窗</h3><p>假设总窗口 128k，预留输出与余量 24k，输入上限就是 104k。数字只用于理解预算。</p></figcaption><div class="demo-budget-summary"><strong>128k <small>总窗口</small></strong><span>− 24k 预留</span><strong>104k <small>输入上限</small></strong></div><div class="demo-budget-legend"><span>规则 12k</span><span>近期消息 24k</span><span>任务摘要 8k</span><span>日志 / 证据 <b data-evidence-label>16k</b></span></div><div class="demo-budget-track" role="img" aria-label="输入预算示意"><div class="budget-fixed" style="width:11.54%">规则</div><div class="budget-recent" style="width:23.08%">近期</div><div class="budget-summary" style="width:7.69%">摘要</div><div class="budget-evidence" style="width:15.38%">证据</div></div><div class="demo-budget-controls" hidden><label>日志 / 证据大小 <input type="range" min="8" max="96" step="4" value="16" aria-label="日志或证据大小，单位千 token"></label><div class="demo-presets"><button type="button" data-budget="16">普通日志 16k</button><button type="button" data-budget="80">超大日志 80k</button><button type="button" data-budget="8">只留引用与片段 8k</button></div></div><div class="demo-budget-status" role="status">输入 60k，尚余 44k。</div><p class="demo-explanation" aria-live="polite"></p><noscript><p>启用 JavaScript 后可播放动画。下方正文与图中初始状态可直接阅读。</p></noscript></figure>
 <p>我会分别计入固定指令与工具定义、任务状态、近期消息、检索证据，并为输出、工具增长和估算误差留空间。具体模型可能同时限制输入、输出和总窗口，适配层必须分别检查。</p>
-<pre><code>输入预算 = 模型可用窗口 - 本次输出预留 - 安全余量
+<pre><code class="language-text">输入预算 = 模型可用窗口 - 本次输出预留 - 安全余量
 可裁剪历史预算 = 输入预算 - 固定指令 - 任务状态 - 近期内容 - 必要证据</code></pre>
 <p>例如在一个假设的 128k 总窗口里，先为输出与余量留 24k，输入目标不超过 104k。再给固定内容 12k、近期内容 24k、状态摘要 8k、证据 16k，剩余约 44k 才可分配给其他历史。这只是预算演示，不是推荐阈值或实测结果。</p>
 <p>若固定内容已经过大，应减少常驻工具和指令；继续摘要剩下的一小段聊天，不会解决根因。若一次工具返回就足以越界，控制点还必须前移到工具输出进入下一轮之前。</p>
@@ -71,7 +71,7 @@ ContextCheckpoint {
 <p>“最近十次工具调用”可以作为保护规则之一，却不能作为全部策略。十次大日志可能仍然超窗，而更早的一条用户限制反而最重要。</p>
 <h3>4.5 后台摘要用版本校验切入</h3><figure class="context-demo" id="demo-background" data-context-demo="background"><figcaption><span class="demo-kicker">交互图解 / 示意</span><h3>图 4：摘要在后台写，新消息还在继续来</h3><p>这是本文的实现推演。勾选“期间切换分支”，再播放，看旧摘要为什么不能直接覆盖当前任务。</p></figcaption><label class="demo-branch-toggle" hidden><input type="checkbox"> 摘要生成期间，切换到另一条分支</label><div class="demo-background-grid"><section><h4>主会话</h4><div class="demo-main-events"><div class="demo-block is-full">分支 A · 已完成到 E100</div></div></section><section><h4>后台摘要任务</h4><div class="demo-candidate"><div class="demo-block">还未开始</div></div></section></div><div class="demo-checkpoint-result"><strong>切入结果</strong><div>等待安全边界</div></div><div class="demo-controls" hidden><button type="button" data-demo-action="prev">← 上一步</button><button type="button" class="demo-play" data-demo-action="play" aria-pressed="false">播放动画</button><button type="button" data-demo-action="next">下一步 →</button><button type="button" data-demo-action="reset">重置</button><span class="demo-count"></span></div><p class="demo-explanation" aria-live="polite"></p><noscript><p>启用 JavaScript 后可播放动画。下方正文与图中初始状态可直接阅读。</p></noscript></figure>
 <p>假设后台摘要只覆盖到事件 E100，它运行期间会话又产生了 E101 到 E108。正确的切入结果应保留这些新增事件；如果用户已经切换分支、修改目标或换了模型，原来的摘要还未必可以用。</p>
-<pre><code>snapshot = capture(branch, prefix_end, instructions_hash, model_key)
+<pre><code class="language-pseudocode">snapshot = capture(branch, prefix_end, instructions_hash, model_key)
 candidate = summarize(snapshot.events)
 
 at_next_safe_boundary:

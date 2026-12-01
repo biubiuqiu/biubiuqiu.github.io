@@ -25,8 +25,8 @@
   document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.content = color; });
 })();
 
-</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=14"><link rel="stylesheet" href="/liquid-nav.css?v=3">
-<script id="writing-messages" type="application/json">{"manual_copy": "Select and copy the text manually.", "link_copied": "Article link copied", "share_copied": "Article link copied and ready to share", "share_failed": "Sharing is unavailable. Use Copy article link instead.", "copy_code": "Copy code", "copy_block": "Copy code block", "copied": "Copied ✓", "code_copied": "Code copied", "results": "{n} articles", "matches": "{n} articles found", "single_result": "1 article", "single_match": "1 article found", "filter_count": "Filters, {n} selected", "filters": "Filters", "saved_position": "Saved position", "estimate": "About {n} min", "remaining": "About {n} min left", "finished": "Finished reading"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=8" defer></script>
+</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=15"><link rel="stylesheet" href="/liquid-nav.css?v=3">
+<script id="writing-messages" type="application/json">{"manual_copy": "Select and copy the text manually.", "link_copied": "Article link copied", "share_copied": "Article link copied and ready to share", "share_failed": "Sharing is unavailable. Use Copy article link instead.", "copy_code": "Copy code", "copy_block": "Copy code block", "copied": "Copied ✓", "code_copied": "Code copied", "results": "{n} articles", "matches": "{n} articles found", "single_result": "1 article", "single_match": "1 article found", "filter_count": "Filters, {n} selected", "filters": "Filters", "saved_position": "Saved position", "estimate": "About {n} min", "remaining": "About {n} min left", "finished": "Finished reading"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=9" defer></script>
 <link rel="stylesheet" href="/design.css?v=2"><script src="/ui.js?v=2" defer></script><script type="module" src="/photo-gallery.js?v=2"></script><meta property="article:published_time" content="2026-11-24"><meta property="article:author" content="Denis Wen"><meta property="og:image" content="https://biubiuqiu.github.io/assets/hiking/img_2146.webp"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Inside an Agent Runtime: Three Quotes, One Email, and No Duplicate Send", "description": "Follow a quote comparison through approval and delivery to see how the execution loop, model interface, tools, sandbox, and scheduler fit together. Then kill the process before it persists the receipt. What does the next machine need to take over?", "datePublished": "2026-11-24", "author": {"@type": "Person", "name": "Denis Wen", "url": "https://biubiuqiu.github.io/"}, "mainEntityOfPage": "https://biubiuqiu.github.io/en/writing/inside-an-agent-runtime/", "image": "https://biubiuqiu.github.io/assets/hiking/img_2146.webp", "wordCount": 2692, "timeRequired": "PT13M", "inLanguage": "en", "keywords": ["Agent", "Runtime", "Architecture design", "Tool design"]}</script></head><body class="writing-page post-page">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="writing-header writing-width"><a class="writing-brand" href="/en/" aria-label="Denis Wen home">Denis Wen<span class="writing-brand-sub"> / Writing &amp; notes</span></a>
@@ -58,7 +58,7 @@
 
 <h2 id="loop">The smallest runtime: who decides what happens next?<a class="heading-anchor" href="#loop" aria-label="Link to: The smallest runtime: who decides what happens next?">#</a></h2>
 <p>Set networking and storage aside and a runtime can be as small as a loop. It gives the model the task, available tools and observations so far. The model can produce a final answer or request tools. The runtime checks the request, executes the tools, returns the observations and asks the model for its next decision. The plan can change as evidence arrives: after reading two PDFs, it may discover that the third is a scan, making OCR worthwhile. What the developer must define in advance are the allowed actions and stopping conditions.</p>
-<pre><code># Single-process pseudocode showing every exit from a decision turn
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">Pseudocode</span><button type="button" class="code-copy" hidden aria-label="Copy code block">Copy code</button></div><pre tabindex="0" role="region" aria-label="Pseudocode"><code># Single-process pseudocode showing every exit from a decision turn
 while budget.allows_next_turn():
     reply = model.generate(context.build(run), tools.visible_to(run))
     if reply.requires_tools:
@@ -71,7 +71,7 @@ while budget.allows_next_turn():
         return run.finish(check_deliverable(reply, run))
     else:
         return run.stop_with_reason(reply.stop_reason)
-return run.stop_with_reason("budget_exhausted")</code></pre>
+return run.stop_with_reason("budget_exhausted")</code></pre></div>
 <p>One exit is easy to miss. If the model says “the spreadsheet is ready,” can the platform hand the buyer a file that opens? Completion in this example requires a readable artifact version, approval for the corresponding send action and a receipt of acceptance from the mail service. If the buyer requested only a preview, the first condition suffices. <strong>The user’s delegation defines completion. The end of a generation tells us only that the model has finished this turn.</strong></p>
 
 <h2 id="architecture">Taking the loop apart: what does each module own?<a class="heading-anchor" href="#architecture" aria-label="Link to: Taking the loop apart: what does each module own?">#</a></h2>
@@ -106,26 +106,26 @@ return run.stop_with_reason("budget_exhausted")</code></pre>
 <h2 id="recovery">The hardest milliseconds to recover: email accepted, receipt lost<a class="heading-anchor" href="#recovery" aria-label="Link to: The hardest milliseconds to recover: email accepted, receipt lost">#</a></h2>
 <p>The old worker sent a request to the mail service. Its replacement sees only local <code>dispatching</code> state. The request might never have arrived, or the service might have accepted it and lost the response in transit. Both outcomes leave identical local records. Even a perfect local transaction cannot distinguish them. To proceed safely, obtain another piece of evidence from outside: look up the receipt by stable operation ID, or retry with that ID under an atomic deduplication contract. <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS on caller-provided idempotency identifiers and retry semantics</a></p>
 <p>You can create this window yourself. Save the code below as <code>receipt.py</code> in an empty directory. Run <code>python receipt.py crash</code> followed by <code>python receipt.py</code>. A SQLite file stands in for a mail service that guarantees idempotency. <code>receipt.txt</code> represents the caller’s receipt. The first process exits after the service accepts the operation. The second should print <code>Same operation, accepted 1 time(s), receipt 1</code>. This experiment fixes the action and tenant. A production interface should also reject reuse of a key with different parameters and define how long deduplication records remain valid.</p>
-<pre><code>import sqlite3
-import sys
-from pathlib import Path
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">Python</span><button type="button" class="code-copy" hidden aria-label="Copy code block">Copy code</button></div><pre tabindex="0" role="region" aria-label="Python"><code><span class="syntax-keyword">import</span> sqlite3
+<span class="syntax-keyword">import</span> sys
+<span class="syntax-keyword">from</span> pathlib <span class="syntax-keyword">import</span> Path
 
-operation = "tenant-7/run-42/send-v3"
-with sqlite3.connect("mail.sqlite") as mail:
-    mail.execute("CREATE TABLE IF NOT EXISTS sent (op TEXT UNIQUE)")
-    mail.execute("INSERT OR IGNORE INTO sent VALUES (?)", (operation,))
+operation = <span class="syntax-string">"</span><span class="syntax-string">tenant-7/run-42/send-v3</span><span class="syntax-string">"</span>
+<span class="syntax-keyword">with</span> sqlite3.connect(<span class="syntax-string">"</span><span class="syntax-string">mail.sqlite</span><span class="syntax-string">"</span>) <span class="syntax-keyword">as</span> mail:
+    mail.execute(<span class="syntax-string">"</span><span class="syntax-string">CREATE TABLE IF NOT EXISTS sent (op TEXT UNIQUE)</span><span class="syntax-string">"</span>)
+    mail.execute(<span class="syntax-string">"</span><span class="syntax-string">INSERT OR IGNORE INTO sent VALUES (?)</span><span class="syntax-string">"</span>, (operation,))
     receipt, = mail.execute(
-        "SELECT rowid FROM sent WHERE op = ?", (operation,)
+        <span class="syntax-string">"</span><span class="syntax-string">SELECT rowid FROM sent WHERE op = ?</span><span class="syntax-string">"</span>, (operation,)
     ).fetchone()
     count, = mail.execute(
-        "SELECT count(*) FROM sent WHERE op = ?", (operation,)
+        <span class="syntax-string">"</span><span class="syntax-string">SELECT count(*) FROM sent WHERE op = ?</span><span class="syntax-string">"</span>, (operation,)
     ).fetchone()
 
-# The server has committed, but the caller has not saved its receipt.
-if sys.argv[1:] == ["crash"]:
-    raise SystemExit("Simulated process exit before recording the receipt")
-Path("receipt.txt").write_text(str(receipt), encoding="utf-8")
-print(f"Same operation, accepted {count} time(s), receipt {receipt}")</code></pre>
+<span class="syntax-comment"># The server has committed, but the caller has not saved its receipt.</span>
+<span class="syntax-keyword">if</span> sys.argv[<span class="syntax-number">1</span>:] == [<span class="syntax-string">"</span><span class="syntax-string">crash</span><span class="syntax-string">"</span>]:
+    <span class="syntax-keyword">raise</span> SystemExit(<span class="syntax-string">"</span><span class="syntax-string">Simulated process exit before recording the receipt</span><span class="syntax-string">"</span>)
+Path(<span class="syntax-string">"</span><span class="syntax-string">receipt.txt</span><span class="syntax-string">"</span>).write_text(<span class="syntax-function">str</span>(receipt), encoding=<span class="syntax-string">"</span><span class="syntax-string">utf-8</span><span class="syntax-string">"</span>)
+<span class="syntax-function">print</span>(<span class="syntax-string">f</span><span class="syntax-string">"</span><span class="syntax-string">Same operation, accepted </span><span class="syntax-string">{</span>count<span class="syntax-string">}</span><span class="syntax-string"> time(s), receipt </span><span class="syntax-string">{</span>receipt<span class="syntax-string">}</span><span class="syntax-string">"</span>)</code></pre></div>
 <p>If the real mail service supports neither idempotency keys nor a reliable acceptance lookup, I would show “Send outcome awaiting reconciliation,” along with the operation ID and a way for a person to verify it. Blind retries after timeouts make a once-only promise impossible. Cancellation now can stop later steps only. An already accepted action remains a fact in the record. Even with an acceptance receipt, the accurate UI wording is “Accepted by the mail service.” Delivery to the inbox requires a different receipt.</p>
 <p>Multiple workers add another race. When a lease expires, a new worker can claim the task, but the old one may have merely paused and may wake up later. I would assign a monotonically increasing execution token on each claim. Local state updates must match the current token, preventing the stale worker from overwriting newer state. The external send still needs its stable operation ID because the mail service cannot see that local token. <strong>Execution authority controls who may write local state. The external idempotency contract controls how often an email can be accepted.</strong> For the persistence details, see <a href="/en/writing/agent-transcript-storage/">How should an agent store its transcript?</a></p>
 

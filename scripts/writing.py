@@ -1,6 +1,8 @@
 """Build the writing archive, article metadata, accessible TOCs and Atom feed.
-Standard library only. Publication dates are never inferred from build time.
+Publication dates are never inferred from build time.
 """
+from code_blocks import render_blocks
+
 import html
 import json
 import math
@@ -81,6 +83,7 @@ def load_posts(root, language, ui):
         if language != "zh-CN":
             raw = raw.replace('href="/writing/', f'href="/{language}/writing/')
         p['content'],p['headings'],p['words'],p['minutes']=enrich(raw, ui["anchor"], 220 if language == "en" else 300)
+        p['content'] = render_blocks(p['content'], language, ui)
         if not (root/p['cover'].lstrip('/')).is_file(): raise ValueError('Missing cover')
         if not (root/p.get('banner',p['cover']).lstrip('/')).is_file(): raise ValueError('Missing banner')
         for key in ('thumbnail', 'mobile_banner'):

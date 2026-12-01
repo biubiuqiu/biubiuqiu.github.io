@@ -16,7 +16,7 @@
 <h2 id="sandbox-task">2. Following a task from request to deliverable</h2>
 <figure class="context-demo sandbox-lab" id="sandbox-task-demo" data-sandbox-demo="task"><figcaption><span class="demo-kicker">Step-by-step animation / worked example</span><h3>Figure 1. The model plans, the workspace executes, and results return to the model</h3><p>Choose Next or Play. The sample CSV contains three orders for 120, 80, and 300, totaling 500. The animation illustrates the steps without executing commands.</p></figcaption><div class="sandbox-stage-list"><span>Interpret</span><span>Prepare</span><span>Compute</span><span>Verify</span></div><div class="sandbox-task-panels"><section><h4>Model / runtime</h4><div class="sandbox-thought">User request: total the orders and create a summary file.</div></section><section class="sandbox-workbench"><h4>Workspace · workspace-demo</h4><div class="sandbox-file-list">Input: orders.csv</div><div class="sandbox-process">Process: not started</div></section></div><div class="sandbox-observation"><strong>Observation returned to the model</strong><pre>Nothing has run yet. There is no verified total.</pre></div><div class="demo-controls" hidden><button type="button" data-sandbox-action="prev">← Previous</button><button type="button" class="demo-play" data-sandbox-action="play">Play animation</button><button type="button" data-sandbox-action="next">Next →</button><button type="button" data-sandbox-action="reset">Reset</button><span class="demo-count">1 / 4</span></div><p class="demo-explanation" aria-live="polite">Define the aggregation rules before calling the execution environment.</p></figure>
 <p>Here the model can delegate arithmetic but still needs to understand the data, propose an appropriate program, and adapt to its output. Errors become new observations. After a successful exit it must still verify that the file exists, the row count is plausible, and the aggregation used the agreed rules.</p>
-<pre><code># orders.csv is in the current directory; amounts are whole yuan
+<pre><code class="language-python"># orders.csv is in the current directory; amounts are whole yuan
 import csv
 from pathlib import Path
 
@@ -67,7 +67,7 @@ print({"order_count": len(rows), "total_amount": total})</code></pre>
 <p><strong>Implementation sketch. </strong>Separate long-lived file ownership from short-lived execution instances. A user owns durable storage, while each task receives a restricted working directory or an isolated instance. A subdirectory per session organizes files; it cannot prevent access across directories without runtime and OS enforcement.</p>
 <h2 id="runtime-design">7. Connecting tool calls to the workspace</h2>
 <p>In my implementation I&#x27;d expose stable tool semantics to the model and have the runtime locate the physical machine. For example:</p>
-<pre><code>{
+<pre><code class="language-json">{
   "workspace_id": "ws-demo",
   "operation": "exec",
   "command": ["python", "analyze.py"],

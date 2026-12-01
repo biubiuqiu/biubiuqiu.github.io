@@ -3,7 +3,7 @@
 
 <h2 id="unit">What belongs in a row? Start with a tool call</h2>
 <p>Suppose the order query has call ID <code>q7</code> and ticket creation has ID <code>t8</code>. The platform could record the run in six items. The sequence number belongs to the session, while the call ID belongs to a single tool interaction. Each serves a different purpose.</p>
-<pre><code>Seq    Kind                Content
+<pre><code class="language-output">Seq    Kind                Content
 41     user.message        Find last night's failed orders and open one ticket for the affected batches
 42     tool.call     q7    query_orders, time range and query criteria
 43     tool.result   q7    3 affected batches, detail object A, version and checksum
@@ -23,7 +23,7 @@
 <h3 id="openai">OpenAI Agents SDK: persist history and choose what the model reads</h3>
 <p>In the Python SDK, <code>SQLiteSession("orders-17", "sessions.db")</code> preserves history across multiple calls to <code>Runner.run</code> for the same conversation. Specify a file path: the default in-memory database disappears when the process ends. The Session interface has methods such as <code>get_items</code> and <code>add_items</code>. Before the model call, <code>RunConfig.session_input_callback</code> can combine retrieved history with the current input. Filtering out some older items does not cause the remaining old items to be appended again as new history. <a href="https://openai.github.io/openai-agents-python/sessions/">Sessions and input merging</a> · <a href="https://openai.github.io/openai-agents-python/ref/memory/sqlite_session/">SQLiteSession persistence parameters</a></p>
 <p>For example, these calls can run in two processes. Both must have the same <code>agent</code> configured and access to the same database file. The second call retrieves the history using the same session ID.</p>
-<pre><code>from agents import Runner, SQLiteSession
+<pre><code class="language-python">from agents import Runner, SQLiteSession
 
 # Turn one: the query tool returns a summary, batch IDs and a reference to the records.
 session = SQLiteSession("orders-17", "orders.db")
@@ -36,7 +36,7 @@ answer = await Runner.run(agent, "Did the second batch fail for the same reason 
 
 <h2 id="layout">Where PostgreSQL ends and object storage begins</h2>
 <p>Back on the enterprise platform, here is the logical table I would implement first. The platform generates a stable event ID and reuses it when retrying the same write. Tool call IDs can be interpreted within a run. Auditing and troubleshooting also require the tenant, session and run that own the event.</p>
-<pre><code>transcript_item
+<pre><code class="language-text">transcript_item
   tenant_id, session_id, seq         committed order within the session
   event_id, run_id, kind, call_id    deduplication, ownership and tool pairing
   payload_jsonb                     message body, or a small preview and artifact metadata
@@ -50,7 +50,7 @@ answer = await Runner.run(agent, "Did the second batch fail for the same reason 
 
 <h2 id="cost">A smaller database: which bytes are still there?</h2>
 <p>Suppose there are 10,000 runs per day, each with 20 records averaging 1 KB and one 2 MB tool result. Use decimal units and a 30-day month. The calculation covers uncompressed logical content only. Measure indexes, WAL, replicas, backups, object request charges and network costs separately.</p>
-<pre><code>Small records   10,000 × 20 × 1 KB × 30  =   6 GB/month
+<pre><code class="language-text">Small records   10,000 × 20 × 1 KB × 30  =   6 GB/month
 Large results   10,000 ×  1 × 2 MB × 30  = 600 GB/month
 Item count      10,000 × 20 × 30         =   6 million items/month</code></pre>
 <p>With large results inline, the database takes about 606 GB per month. Externalizing them puts about 6 GB plus references in the database and 600 GB in object storage. Roughly the same total bytes remain. The gain is that opening a recent conversation requires only a lightweight index and the current page. Backups of the hot database stop carrying large results over and over. A product that promises to retain the details forever still pays for another 600 GB accumulating each month.</p>

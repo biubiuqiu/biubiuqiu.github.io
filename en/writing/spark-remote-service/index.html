@@ -25,8 +25,8 @@
   document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.content = color; });
 })();
 
-</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=14"><link rel="stylesheet" href="/liquid-nav.css?v=3">
-<script id="writing-messages" type="application/json">{"manual_copy": "Select and copy the text manually.", "link_copied": "Article link copied", "share_copied": "Article link copied and ready to share", "share_failed": "Sharing is unavailable. Use Copy article link instead.", "copy_code": "Copy code", "copy_block": "Copy code block", "copied": "Copied ✓", "code_copied": "Code copied", "results": "{n} articles", "matches": "{n} articles found", "single_result": "1 article", "single_match": "1 article found", "filter_count": "Filters, {n} selected", "filters": "Filters", "saved_position": "Saved position", "estimate": "About {n} min", "remaining": "About {n} min left", "finished": "Finished reading"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=8" defer></script>
+</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=15"><link rel="stylesheet" href="/liquid-nav.css?v=3">
+<script id="writing-messages" type="application/json">{"manual_copy": "Select and copy the text manually.", "link_copied": "Article link copied", "share_copied": "Article link copied and ready to share", "share_failed": "Sharing is unavailable. Use Copy article link instead.", "copy_code": "Copy code", "copy_block": "Copy code block", "copied": "Copied ✓", "code_copied": "Code copied", "results": "{n} articles", "matches": "{n} articles found", "single_result": "1 article", "single_match": "1 article found", "filter_count": "Filters, {n} selected", "filters": "Filters", "saved_position": "Saved position", "estimate": "About {n} min", "remaining": "About {n} min left", "finished": "Finished reading"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=9" defer></script>
 <link rel="stylesheet" href="/design.css?v=2"><script src="/ui.js?v=2" defer></script><script type="module" src="/photo-gallery.js?v=2"></script><meta property="article:published_time" content="2021-10-08"><meta property="article:author" content="Denis Wen"><meta property="og:image" content="https://biubiuqiu.github.io/assets/hiking/originals/DSC02731.jpeg"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Resolving Dependency Conflicts by Moving Spark into a Separate Service", "description": "Spark and the application’s existing libraries needed incompatible dependencies. Moving SQL execution into a separate service gave the caller a clear interface.", "datePublished": "2021-10-08", "author": {"@type": "Person", "name": "Denis Wen", "url": "https://biubiuqiu.github.io/"}, "mainEntityOfPage": "https://biubiuqiu.github.io/en/writing/spark-remote-service/", "image": "https://biubiuqiu.github.io/assets/hiking/originals/DSC02731.jpeg", "wordCount": 395, "timeRequired": "PT2M", "inLanguage": "en", "keywords": ["Spark", "Architecture", "Engineering practice"], "dateModified": "2026-11-13"}</script></head><body class="writing-page post-page">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="writing-header writing-width"><a class="writing-brand" href="/en/" aria-label="Denis Wen home">Denis Wen<span class="writing-brand-sub"> / Writing &amp; notes</span></a>
@@ -62,21 +62,21 @@
 <ol><li>The caller supplied a database, the SQL statement, and whether it needed the query results.</li><li>The execution service initialized a <code>SparkSession</code> and connected to Hive Metastore.</li><li>It ran the statement and returned column names and rows, or just the execution status.</li></ol>
 <h2 id="section-3">Initializing SparkSession<a class="heading-anchor" href="#section-3" aria-label="Link to: Initializing SparkSession">#</a></h2>
 <p>The original implementation initialized the session as follows. The settings came from external configuration.</p>
-<pre><code>SparkSession sparkSession = SparkSession.builder()
-    .appName(sparkProperties.getAppName())
-    .config("spark.ui.port", sparkProperties.getUiPort())
-    .config("hive.metastore.uris", sparkProperties.getMetastoreUris())
-    .config("spark.master", sparkProperties.getMaster())
-    .config("spark.sql.hive.metastore.version", sparkProperties.getHiveVersion())
-    .config("spark.sql.hive.metastore.jars", sparkProperties.getHiveJarsPath())
-    .enableHiveSupport()
-    .getOrCreate();</code></pre>
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">Java</span><button type="button" class="code-copy" hidden aria-label="Copy code block">Copy code</button></div><pre tabindex="0" role="region" aria-label="Java"><code>SparkSession sparkSession = SparkSession.<span class="syntax-key">builder</span>()
+    .<span class="syntax-key">appName</span>(sparkProperties.<span class="syntax-key">getAppName</span>())
+    .<span class="syntax-key">config</span>(<span class="syntax-string">"</span><span class="syntax-string">spark.ui.port</span><span class="syntax-string">"</span>, sparkProperties.<span class="syntax-key">getUiPort</span>())
+    .<span class="syntax-key">config</span>(<span class="syntax-string">"</span><span class="syntax-string">hive.metastore.uris</span><span class="syntax-string">"</span>, sparkProperties.<span class="syntax-key">getMetastoreUris</span>())
+    .<span class="syntax-key">config</span>(<span class="syntax-string">"</span><span class="syntax-string">spark.master</span><span class="syntax-string">"</span>, sparkProperties.<span class="syntax-key">getMaster</span>())
+    .<span class="syntax-key">config</span>(<span class="syntax-string">"</span><span class="syntax-string">spark.sql.hive.metastore.version</span><span class="syntax-string">"</span>, sparkProperties.<span class="syntax-key">getHiveVersion</span>())
+    .<span class="syntax-key">config</span>(<span class="syntax-string">"</span><span class="syntax-string">spark.sql.hive.metastore.jars</span><span class="syntax-string">"</span>, sparkProperties.<span class="syntax-key">getHiveJarsPath</span>())
+    .<span class="syntax-key">enableHiveSupport</span>()
+    .<span class="syntax-key">getOrCreate</span>();</code></pre></div>
 <p>One issue worth recording was Hive Metastore version compatibility. When we saw <code>Invalid method name: 'get_table_req'</code>, the relevant checks were the version of the Metastore we had connected to and the corresponding client JAR configuration. Looking only at the SQL would have missed the cause.</p>
 <h2 id="section-4">Returning results<a class="heading-anchor" href="#section-4" aria-label="Link to: Returning results">#</a></h2>
 <p>The query returned a <code>Dataset&lt;Row&gt;</code>. We extracted its column names, converted each row to a list of strings, and packaged the fields, rows, and execution status in the response. The example collected at most 5,000 rows.</p>
-<pre><code>Dataset&lt;Row&gt; result = sparkSession.sql(sql).limit(5000);
-String[] columns = result.columns();
-List&lt;Row&gt; rows = result.collectAsList();</code></pre>
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">Java</span><button type="button" class="code-copy" hidden aria-label="Copy code block">Copy code</button></div><pre tabindex="0" role="region" aria-label="Java"><code>Dataset&lt;Row&gt; result = sparkSession.<span class="syntax-key">sql</span>(sql).<span class="syntax-key">limit</span>(<span class="syntax-number">5000</span>);
+String[] columns = result.<span class="syntax-key">columns</span>();
+List&lt;Row&gt; rows = result.<span class="syntax-key">collectAsList</span>();</code></pre></div>
 <p>This is the core of the original implementation. A separate service also needs policies for authorization, permitted statements, concurrent sessions, timeouts, and result size. The original account did not cover all of those concerns.</p>
 <h2 id="section-5">What the split cost us<a class="heading-anchor" href="#section-5" aria-label="Link to: What the split cost us">#</a></h2>
 <p>Splitting out the service isolated its dependencies. It also introduced another deployment to maintain and an API contract to manage. The complexity was still there, but its ownership became clearer.</p>

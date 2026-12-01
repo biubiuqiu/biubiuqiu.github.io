@@ -7,7 +7,7 @@
 <ol><li>呼び出し側はデータベース、SQL、検索結果の返却が必要かどうかを指定する。</li><li>実行サービスは<code>SparkSession</code>を初期化し、Hive Metastoreに接続する。</li><li>SQLを実行し、列名と行データに整形した結果、または実行ステータスを返す。</li></ol>
 <h2>SparkSessionの初期化</h2>
 <p>当時の初期化コードは次のとおり。各設定値は外部から渡している。</p>
-<pre><code>SparkSession sparkSession = SparkSession.builder()
+<pre><code class="language-java">SparkSession sparkSession = SparkSession.builder()
     .appName(sparkProperties.getAppName())
     .config("spark.ui.port", sparkProperties.getUiPort())
     .config("hive.metastore.uris", sparkProperties.getMetastoreUris())
@@ -19,7 +19,7 @@
 <p>特に注意が必要だったのはHive Metastoreのバージョン互換性だ。<code>Invalid method name: 'get_table_req'</code>が出たときは、SQLを見直すだけでは原因に届かない。接続先のMetastoreのバージョンと、それに対応するクライアントJARの設定を確認する必要がある。</p>
 <h2>結果の返し方</h2>
 <p>クエリの結果は<code>Dataset&lt;Row&gt;</code>で受け取る。列名を取り出し、各行を文字列のリストに変換してから、フィールド名の一覧、行データ、実行ステータスをまとめて返した。この例では収集する結果を最大5,000行に制限している。</p>
-<pre><code>Dataset&lt;Row&gt; result = sparkSession.sql(sql).limit(5000);
+<pre><code class="language-java">Dataset&lt;Row&gt; result = sparkSession.sql(sql).limit(5000);
 String[] columns = result.columns();
 List&lt;Row&gt; rows = result.collectAsList();</code></pre>
 <p>ここで取り上げたのは当時の実装の中核部分だ。独立したサービスとして運用するには、認可、実行してよい文の範囲、セッションの並行実行、タイムアウト、結果サイズにも取り決めが要る。当時の記事ではこれらを網羅していない。</p>

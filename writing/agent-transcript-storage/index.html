@@ -25,8 +25,8 @@
   document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.content = color; });
 })();
 
-</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=14"><link rel="stylesheet" href="/liquid-nav.css?v=3">
-<script id="writing-messages" type="application/json">{"manual_copy": "浏览器未允许复制，请手动选中复制。", "link_copied": "文章链接已复制", "share_copied": "文章链接已复制，可以分享了", "share_failed": "暂时无法分享，请使用复制文章链接。", "copy_code": "复制代码", "copy_block": "复制代码块", "copied": "已复制 ✓", "code_copied": "代码已复制", "results": "共 {n} 篇文章", "matches": "找到 {n} 篇文章", "single_result": "共 1 篇文章", "single_match": "找到 1 篇文章", "filter_count": "筛选，已选 {n} 项", "filters": "筛选", "saved_position": "上次的位置", "estimate": "预计 {n} 分钟", "remaining": "预计剩余 {n} 分钟", "finished": "正文已读完"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=8" defer></script>
+</script><link rel="stylesheet" href="/styles.css?v=25"><link rel="stylesheet" href="/writing.css?v=15"><link rel="stylesheet" href="/liquid-nav.css?v=3">
+<script id="writing-messages" type="application/json">{"manual_copy": "浏览器未允许复制，请手动选中复制。", "link_copied": "文章链接已复制", "share_copied": "文章链接已复制，可以分享了", "share_failed": "暂时无法分享，请使用复制文章链接。", "copy_code": "复制代码", "copy_block": "复制代码块", "copied": "已复制 ✓", "code_copied": "代码已复制", "results": "共 {n} 篇文章", "matches": "找到 {n} 篇文章", "single_result": "共 1 篇文章", "single_match": "找到 1 篇文章", "filter_count": "筛选，已选 {n} 项", "filters": "筛选", "saved_position": "上次的位置", "estimate": "预计 {n} 分钟", "remaining": "预计剩余 {n} 分钟", "finished": "正文已读完"}</script><script src="/liquid-nav.js?v=4" defer></script><script src="/theme.js?v=8" defer></script><script src="/writing.js?v=9" defer></script>
 <link rel="stylesheet" href="/design.css?v=2"><script src="/ui.js?v=2" defer></script><script type="module" src="/photo-gallery.js?v=2"></script><meta property="article:published_time" content="2026-11-24"><meta property="article:author" content="Denis Wen"><meta property="og:image" content="https://biubiuqiu.github.io/assets/hiking/dsc02281.webp"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Agent 的会话记录怎么存？从一次工具调用到跨机恢复", "description": "一份 2 MB 的订单明细，该进数据库、对象存储，还是下一轮提示词？沿着一次建单，对照 Claude Agent SDK、LangChain / LangGraph 与 OpenAI Agents SDK 的实际读写边界。", "datePublished": "2026-11-24", "author": {"@type": "Person", "name": "Denis Wen", "url": "https://biubiuqiu.github.io/"}, "mainEntityOfPage": "https://biubiuqiu.github.io/writing/agent-transcript-storage/", "image": "https://biubiuqiu.github.io/assets/hiking/dsc02281.webp", "wordCount": 3121, "timeRequired": "PT11M", "inLanguage": "zh-CN", "keywords": ["Agent", "上下文管理", "运行时", "PostgreSQL"]}</script></head><body class="writing-page post-page">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="writing-header writing-width"><a class="writing-brand" href="/" aria-label="Denis Wen 首页">Denis Wen<span class="writing-brand-sub"> / 文章与笔记</span></a>
@@ -58,13 +58,13 @@
 
 <h2 id="unit">一行该放什么？先看一次工具调用<a class="heading-anchor" href="#unit" aria-label="链接到：一行该放什么？先看一次工具调用">#</a></h2>
 <p>假设这次查询的调用编号是 <code>q7</code>，建单是 <code>t8</code>。平台可以把一次运行记成下面六条。序号属于会话，调用编号属于一次工具交互，两者各有用途。</p>
-<pre><code>序号   类型                写入的内容
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">输出示例</span><button type="button" class="code-copy" hidden aria-label="复制代码块">复制代码</button></div><pre tabindex="0" role="region" aria-label="输出示例"><code>序号   类型                写入的内容
 41     user.message        查昨晚失败的订单，异常批次建一张工单
 42     tool.call     q7    query_orders，时间范围与查询条件
 43     tool.result   q7    3 个异常批次，明细对象 A，版本与校验值
 44     tool.call     t8    create_ticket，依据 #43，稳定幂等键 K
 45     tool.result   t8    成功，外部工单号 O-318
-46     assistant.message   三个批次已汇总到工单 O-318</code></pre>
+46     assistant.message   三个批次已汇总到工单 O-318</code></pre></div>
 <p>如果从数据库里只取 44 到 46，就能给用户展示“建了哪张工单”。如果两次查询并行，即使结果按相反的顺序回来，也能用调用编号配对。流式输出的半个词、半截 JSON 参数可以发到前端；通常等一条消息或一次调用完整后，再提交一条历史。真要断线续播，可以给增量片段配短期缓冲和游标。它的保留周期可以比会话短得多。</p>
 <p>整段会话放一个 JSON 字段，在单写者、长度有上限、总是整段读取的原型里很省事。代价取决于具体写法。假设客户端每加一条都重新上传整个数组，100 条等长消息累计要传 5,050 条消息的等价字节；分条追加只传 100 条。这是客户端传输量的算例，数据库的实际磁盘写入还取决于实现。另一种很实用的起点是本地 JSONL：同样使用 JSON 编码，每次只往末尾加记录。<strong>编码格式和更新粒度，是两项可以分别选择的设计。</strong></p>
 
@@ -78,20 +78,20 @@
 <h3 id="openai">OpenAI Agents SDK：留下历史，还能改变模型读到的内容<a class="heading-anchor" href="#openai" aria-label="链接到：OpenAI Agents SDK：留下历史，还能改变模型读到的内容">#</a></h3>
 <p>Python SDK 的 <code>SQLiteSession("orders-17", "sessions.db")</code> 就能给同一会话的多次 <code>Runner.run</code> 保存历史。显式指定文件路径很重要，默认的内存库随进程结束而消失。Session 有 <code>get_items</code>、<code>add_items</code> 等接口。<code>RunConfig.session_input_callback</code> 则允许在调用模型前组合已取回的历史与本轮输入；筛掉某些旧项，并不会把其余旧项当作新增历史再写一遍。<a href="https://openai.github.io/openai-agents-python/sessions/">Session 与输入合并</a> · <a href="https://openai.github.io/openai-agents-python/ref/memory/sqlite_session/">SQLiteSession 的持久化参数</a></p>
 <p>例如，下面两次调用可以放在两个进程里执行。示例假设应用已配置同一个 <code>agent</code>，并且两个进程能访问同一份数据库文件；第二次调用用相同的会话 ID 找回历史。</p>
-<pre><code>from agents import Runner, SQLiteSession
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">Python</span><button type="button" class="code-copy" hidden aria-label="复制代码块">复制代码</button></div><pre tabindex="0" role="region" aria-label="Python"><code><span class="syntax-keyword">from</span> agents <span class="syntax-keyword">import</span> Runner, SQLiteSession
 
-# 第一轮，agent 的查询工具返回摘要、批次号和明细引用
-session = SQLiteSession("orders-17", "orders.db")
-await Runner.run(agent, "查昨晚失败的订单", session=session)
+<span class="syntax-comment"># 第一轮，agent 的查询工具返回摘要、批次号和明细引用</span>
+session = SQLiteSession(<span class="syntax-string">"</span><span class="syntax-string">orders-17</span><span class="syntax-string">"</span>, <span class="syntax-string">"</span><span class="syntax-string">orders.db</span><span class="syntax-string">"</span>)
+<span class="syntax-keyword">await</span> Runner.run(agent, <span class="syntax-string">"</span><span class="syntax-string">查昨晚失败的订单</span><span class="syntax-string">"</span>, session=session)
 
-# 下一轮，重新打开会话，不需要客户端重传整段聊天
-resumed = SQLiteSession("orders-17", "orders.db")
-answer = await Runner.run(agent, "第二批和第一批原因相同吗？", session=resumed)</code></pre>
+<span class="syntax-comment"># 下一轮，重新打开会话，不需要客户端重传整段聊天</span>
+resumed = SQLiteSession(<span class="syntax-string">"</span><span class="syntax-string">orders-17</span><span class="syntax-string">"</span>, <span class="syntax-string">"</span><span class="syntax-string">orders.db</span><span class="syntax-string">"</span>)
+answer = <span class="syntax-keyword">await</span> Runner.run(agent, <span class="syntax-string">"</span><span class="syntax-string">第二批和第一批原因相同吗？</span><span class="syntax-string">"</span>, session=resumed)</code></pre></div>
 <p>这里有两处成本。回调里只留下十条，可以减少送给模型的 token；如果此前已经取回了一万条，数据库读取量还是一万条。<code>SessionSettings(limit=N)</code> 能进一步限定取回数量，但 N 按条目计数，截断点可能刚好落在工具调用与结果之间。平台需要能回补缺失的配对，或者把整组已结束的交互移出输入。</p>
 
 <h2 id="layout">在 PostgreSQL 和对象存储之间划线<a class="heading-anchor" href="#layout" aria-label="链接到：在 PostgreSQL 和对象存储之间划线">#</a></h2>
 <p>回到企业平台。下面是我会先实现的一张逻辑表。平台生成稳定的事件 ID，同一次写入的重试沿用它。工具调用 ID 可以在一次 run 内解释，审计与排障还需要知道事件属于哪个租户、会话和 run。</p>
-<pre><code>transcript_item
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">纯文本</span><button type="button" class="code-copy" hidden aria-label="复制代码块">复制代码</button></div><pre tabindex="0" role="region" aria-label="纯文本"><code>transcript_item
   tenant_id, session_id, seq         会话内的已提交顺序
   event_id, run_id, kind, call_id    去重、归属与工具配对
   payload_jsonb                     消息内容，或小预览与产物描述
@@ -99,15 +99,15 @@ answer = await Runner.run(agent, "第二批和第一批原因相同吗？", sess
   schema_version, created_at        解码与保留策略
 
   PRIMARY KEY (tenant_id, session_id, seq)
-  UNIQUE      (tenant_id, session_id, event_id)</code></pre>
+  UNIQUE      (tenant_id, session_id, event_id)</code></pre></div>
 <p>一次追加事务里，先锁定这条会话的头记录，检查事件是否已写入，给这一批分配连续序号，再插入条目、更新头序号并提交。这样前端拿 <code>seq &gt; cursor</code> 翻页，不会因一个较早分配的序号后来才提交而漏掉记录。不同会话可以各写各的。大型并行任务若卡在同一把锁上，先观察单会话等待时间，再决定要不要让子任务分流；全平台的并发用户数推不出这把锁有多热。</p>
 <p>明细 A 先写入当前租户名下的不可变对象并确认成功，再在数据库事务里提交第 43 条及其引用。上传成功、事务失败会留下孤儿对象，可以在宽限期后扫描回收。倒过来做则可能让用户看到一条“成功”的记录，点进去却没有明细。访问产物时按当前用户重新验权，事件里存稳定的对象标识；临时下载地址在读取时生成。</p>
 
 <h2 id="cost">算一笔账：数据库变小了，哪些字节还在？<a class="heading-anchor" href="#cost" aria-label="链接到：算一笔账：数据库变小了，哪些字节还在？">#</a></h2>
 <p>假设每天 10,000 次运行，每次 20 条记录，每条平均 1 KB，另有一次 2 MB 的工具返回。按十进制单位，每月按 30 天计。下面只算未压缩的逻辑内容；索引、WAL、副本、备份、对象请求费与网络费都需另测。</p>
-<pre><code>小记录     10,000 × 20 × 1 KB × 30  =   6 GB/月
+<div class="code-window"><div class="code-titlebar" data-pagefind-ignore><span class="code-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-language">纯文本</span><button type="button" class="code-copy" hidden aria-label="复制代码块">复制代码</button></div><pre tabindex="0" role="region" aria-label="纯文本"><code>小记录     10,000 × 20 × 1 KB × 30  =   6 GB/月
 大结果     10,000 ×  1 × 2 MB × 30  = 600 GB/月
-条目数     10,000 × 20 × 30         = 600 万条/月</code></pre>
+条目数     10,000 × 20 × 30         = 600 万条/月</code></pre></div>
 <p>大结果内联，数据库承接约 606 GB/月；写到对象存储，数据库承接约 6 GB/月加引用，对象侧接住约 600 GB/月。总字节大致还在。收益是一次“打开最近会话”可以只查轻量索引和当前页，备份热库也不用反复携带大结果。如果产品承诺永久保留明细，还得单独给那 600 GB 的逐月累积付钱。</p>
 <p>这里有两次独立决策。<strong>大结果外置</strong>发生在活跃会话里，依据单条内容大小和读取方式。<strong>整段历史归档</strong>发生在会话变冷以后，依据回访频率、保留期限和可接受的恢复等待。可以把已封存的序号区间压成 JSONL 分段，在数据库登记起止序号、对象版本和校验值。先校验归档并切换读取目录，再回收热副本。此时用户突然追问，新的记录继续追加到末尾；翻旧页才取对应的归档分段。</p>
 <p>外置阈值值得用实际流量挑。拿一周样本，按工具统计结果大小的 P50、P95、P99，以及七天内有多少结果被完整重读。分别模拟 32 KB、128 KB、512 KB 的切点，看热库少写多少、每天多多少次对象 GET、恢复首条响应的 P95 慢多少。10 MB 的偶发报表和每轮必读的 40 KB 配置，很可能应该采用不同策略。删除一个租户的数据时，归档、摘要、缓存和仍在保留期内的备份也要有各自的到期路径。</p>
