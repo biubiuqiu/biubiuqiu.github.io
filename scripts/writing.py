@@ -117,7 +117,7 @@ def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, c
     bootstrap = (root / "src/theme-init.js").read_text()
     theme = theme_menu_for(copy)
     def shell(title,description,path,body,post=None,hero=''):
-        extras = '<link rel="stylesheet" href="/archive-filter.css?v=2">'
+        extras = '<link rel="stylesheet" href="/archive-filter.css?v=3">'
         if post:
             slug=post['slug']
             assets={'agent-context-management':(['context-demos'],['context-demos']), 'agent-tool-design':(['context-demos','tool-demos','parameter-demos'],['tool-demos','parameter-demos']), 'agent-sandbox-workspace':(['context-demos','sandbox-demos'],['sandbox-demos']), 'agent-sandbox-economics':(['sandbox-capacity'],['sandbox-capacity'])}
@@ -152,7 +152,7 @@ def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, c
         category = E(p['category'], quote=True)
         card_tags = E(json.dumps(p['tags'], ensure_ascii=False), quote=True)
         illustration = ''
-        introduction = ''
+        introduction = f'<p class="archive-excerpt">{E(p["excerpt"])}</p>'
         feature_class = ''
         if index == 0:
             feature_class = ' issue-lead'
@@ -170,13 +170,15 @@ def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, c
         cover_url = E(p.get("thumbnail", p["cover"]), quote=True)
         thumb = f'<a class="archive-thumb" href="{home}writing/{slug}/" aria-label="{E(p["title"],quote=True)}"><img class="archive-cover" data-transition-cover="{slug}" src="{cover_url}" width="480" height="270" alt="" loading="lazy" decoding="async"></a>'
         artwork = f'<div class="archive-art">{thumb}{illustration if p.get("archive_diagram") else ""}</div>' if index == 0 else thumb
+        meta = f'''<div class="card-meta"><span class="card-category">{category}</span><time datetime="{p["date"]}">{p["date"]}</time><span>{ui["read_time"].format(n=p["minutes"])}</span></div>'''
+        entry = f'''<div class="archive-entry"><h2><a href="{home}writing/{slug}/">{title_phrases(p["title"], "card-title-phrase")}</a></h2>{introduction}</div>'''
+        tag_markup = tags_for(p, home)
+        if index == 0:
+            summary = meta + entry + tag_markup
+        else:
+            summary = f'<div class="archive-summary">{meta}{entry}{tag_markup}</div>'
         rows.append(f'''<li class="archive-card{feature_class}" data-search="{search}" data-category="{category}" data-tags="{card_tags}">
-          <div class="card-meta"><span class="card-category">{category}</span><time datetime="{p["date"]}">{p["date"]}</time>
-            <span>{ui["read_time"].format(n=p["minutes"])}</span></div>
-          <div class="archive-entry">
-            <h2><a href="{home}writing/{slug}/">{title_phrases(p["title"], "card-title-phrase")}</a></h2>{introduction}
-          </div>
-          {tags_for(p, home)}{artwork}
+          {summary}{artwork}
         </li>''')
     intro = (f'<div class="archive-masthead"><h1>{common["writing_title"]}</h1>'
              + filters + '</div><ul class="archive-grid">' + ''.join(rows) + '</ul>'
