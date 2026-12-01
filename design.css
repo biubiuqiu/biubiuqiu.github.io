@@ -100,17 +100,7 @@ html:has(dialog[open]) { overflow:hidden; }
 .context-demo button,.sandbox-demo button,.parameter-lab button {min-height:40px; border-radius:var(--radius-sm)}
 .toc-content nav ol { position:relative; }
 .toc-tracer { position:absolute; left:0; width:2px; height:var(--trace-height,28px); top:var(--trace-top,0px); background:var(--accent); border-radius:3px; transition:top var(--duration-layout) var(--ease-out),height var(--duration-layout) var(--ease-out); pointer-events:none; }
-.archive-filter-tabs {grid-column:1/-1; margin-bottom:12px; }
-.archive-cover { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:var(--radius-xs); }
-.archive-grid .archive-card:not(.issue-lead) {grid-template-columns:minmax(110px,.22fr) minmax(0,1fr) 116px; align-items:center;}
-.archive-card:not(.issue-lead) .archive-thumb {grid-column:3;grid-row:1/3;align-self:center}
-.issue-lead .archive-thumb {grid-area:art;align-self:center}
-.issue-lead .issue-diagram {margin-top:10px;font-size:.85rem;background-image:none;padding:14px}
-.issue-lead .issue-diagram figcaption {font-size:.9rem}
-.issue-lead .issue-diagram ol {margin-top:3px}
-.issue-lead .issue-diagram li {padding-bottom:4px}
-.archive-art {grid-area:art;min-width:0;align-self:center;}
-@media(max-width:700px){.archive-grid .archive-card:not(.issue-lead){grid-template-columns:minmax(0,1fr) 88px;gap:4px 14px}.archive-card:not(.issue-lead) .card-meta,.archive-card:not(.issue-lead) .archive-entry,.archive-card:not(.issue-lead) .post-tags{grid-column:1}.archive-card:not(.issue-lead) .archive-thumb{grid-column:2;grid-row:1/4}.archive-card:not(.issue-lead) .archive-cover{aspect-ratio:4/3}.archive-masthead .filter-panel{max-width:100%;}.ui-tabs button,.ui-tabs a{min-height:44px}}
+@media(max-width:700px){.ui-tabs button,.ui-tabs a{min-height:44px}}
 @media(max-width:760px){.writing-page .writing-controls{gap:2px}.writing-page .writing-controls .search-toggle{width:38px;flex-basis:38px}.writing-page .writing-controls .language-switcher>summary{font-size:12px}.writing-page .writing-brand-sub{display:none}.writing-page .writing-header{gap:5px}.album-tools .search-toggle{width:38px;flex-basis:38px}}
 ::view-transition-group(article-cover) { animation-duration:340ms; animation-timing-function:var(--ease-out); }
 .enhanced-nav .site-header.is-docked .liquid-nav { background:var(--surface-1); }

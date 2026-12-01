@@ -117,7 +117,7 @@ def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, c
     bootstrap = (root / "src/theme-init.js").read_text()
     theme = theme_menu_for(copy)
     def shell(title,description,path,body,post=None,hero=''):
-        extras = '<link rel="stylesheet" href="/archive-filter.css?v=1">'
+        extras = '<link rel="stylesheet" href="/archive-filter.css?v=2">'
         if post:
             slug=post['slug']
             assets={'agent-context-management':(['context-demos'],['context-demos']), 'agent-tool-design':(['context-demos','tool-demos','parameter-demos'],['tool-demos','parameter-demos']), 'agent-sandbox-workspace':(['context-demos','sandbox-demos'],['sandbox-demos']), 'agent-sandbox-economics':(['sandbox-capacity'],['sandbox-capacity'])}
