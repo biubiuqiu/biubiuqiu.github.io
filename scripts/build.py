@@ -21,7 +21,7 @@ LANGUAGES = {
 }
 TOKENS = re.compile(r"\{\{([a-z_0-9]+)\}\}")
 RAW_KEYS = {"alternates", "og_alternates", "locale_menu", "theme_menu", "theme_bootstrap", "hiking_gallery", "featured_writing", "latest_title", "album_sections", "album_links", "album_alternates"}
-SYSTEM_KEYS = RAW_KEYS | {"lang", "canonical", "asset_prefix", "og_locale", "latest_slug", "latest_excerpt", "latest_read_time", "album_count", "album_path", "album_canonical", "home_path"}
+SYSTEM_KEYS = RAW_KEYS | {"lang", "canonical", "asset_prefix", "og_locale", "latest_slug", "latest_date", "latest_excerpt", "latest_read_time", "album_count", "album_path", "album_canonical", "home_path"}
 
 
 def url_for(language: str) -> str:
@@ -101,7 +101,7 @@ def build() -> None:
     writing_ui = json.loads((ROOT / "src/writing/ui.json").read_text())
     writing_routes = []
     build_demo_locales(ROOT)
-    required = (set(TOKENS.findall(template + album_template)) - SYSTEM_KEYS) | {"gallery_hint", "switch_label", "theme_label", "theme_system", "theme_light", "theme_dark", "read_time_format", "album_count_format"}
+    required = (set(TOKENS.findall(template + album_template)) - SYSTEM_KEYS) | {"gallery_hint", "writing_intro", "switch_label", "theme_label", "theme_system", "theme_light", "theme_dark", "read_time_format", "album_count_format"}
     if set(translations) != set(LANGUAGES):
         raise ValueError("Translations and configured language routes must match")
     for language, meta in LANGUAGES.items():
@@ -138,6 +138,7 @@ def build() -> None:
             "hiking_gallery": gallery_for(language, copy),
             "featured_writing": featured_writing(posts[1:], home, ui),
             "latest_slug": latest["slug"],
+            "latest_date": latest["date"],
             "latest_title": title_phrases(latest["title"], "card-title-phrase"),
             "latest_excerpt": re.split(r"(?<=[。！？])|(?<=[.!?])\s+", latest["excerpt"], maxsplit=1)[0],
             "latest_read_time": copy["read_time_format"].format(minutes=latest["minutes"]),

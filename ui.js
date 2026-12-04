@@ -69,8 +69,6 @@
     setupTabs(album,controls);const read=()=>choose(groups.some(g=>'#'+g.id===location.hash)?location.hash.slice(1):'all',false);read();addEventListener('hashchange',read);
   }
 
-  const runtime=document.querySelector('.runtime-card');
-  if(runtime&&'IntersectionObserver' in window)new IntersectionObserver(([entry])=>runtime.toggleAttribute('data-visible',entry.isIntersecting)).observe(runtime);
   document.querySelectorAll('[data-carousel]').forEach(track=>{
     const shell=document.createElement('div');shell.className='carousel-shell';
     const toolbar=document.createElement('div');toolbar.className='carousel-toolbar';
@@ -134,7 +132,22 @@
     }
     input.addEventListener('input',e=>{if(e.isComposing)return;clearTimeout(timer);sequence++;timer=setTimeout(run,130)});
     input.addEventListener('compositionend',()=>{clearTimeout(timer);timer=setTimeout(run,80)});
-    d.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();select(active+(e.key==='ArrowDown'?1:-1))}else if(e.key==='Enter'&&e.target===input){const a=list.querySelectorAll('a')[active];if(a){e.preventDefault();a.click()}}});
+    d.addEventListener('keydown', event => {
+      if (event.isComposing) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        d.close();
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        select(active + (event.key === 'ArrowDown' ? 1 : -1));
+      } else if (event.key === 'Enter' && event.target === input) {
+        const result = list.querySelectorAll('a')[active];
+        if (result) {
+          event.preventDefault();
+          result.click();
+        }
+      }
+    });
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
     d.addEventListener('close',()=>{sequence++;clearTimeout(timer);input.value='';quick();d._trigger?.focus({preventScroll:true})});quick();return d;
   }

@@ -1,78 +1,263 @@
-/* Photography sets the scale of the cover; the following feature reads as its caption. */
-.cover {
-  min-height: clamp(36rem, 79svh, 60rem);
+/* Hallmark-informed editorial homepage. Hero: full-bleed photograph. Job: read the journal. */
+/* Lead with the snow ridge, then bring all recent reading into one place. */
+:root {
+  --cover-ink: #fffaf6;
+  --cover-button: #fff7f0;
+  --cover-button-hover: #eedde4;
+  --cover-button-ink: #302936;
+  --cover-shade: linear-gradient(90deg, #211925e8 0%, #241a2db3 28%, #221a2b26 60%, transparent 83%);
+  --cover-shade-mobile: linear-gradient(0deg, #211924f2, #241b2ab0 32%, #221a2b18 75%);
+  --section-space: clamp(56px, 7vw, 112px);
+  --editorial-gap: clamp(28px, 5.5vw, 84px);
+  --section-heading: 500 clamp(2.25rem, 4vw, 4rem)/1.17 var(--display);
+  --project-ground: #2e2632;
+  --project-panel: #392f3d;
+  --project-rule: #6c5c70;
+  --project-ink: #f9efeb;
+  --project-muted: #d9cbd7;
+  --project-signal: #f3b7c3;
 }
-.cover .hero {
-  align-self: start;
-  padding-block: clamp(2rem, 5vh, 5rem) clamp(8rem, 19vh, 14rem);
+html:has(.home-page), .home-page { overflow-x: clip; }
+
+.home-page .cover {
+  min-height: clamp(39rem, 90svh, 62rem);
 }
-.cover-copy { max-width: 52rem; }
-.cover .cover-greeting { display: flex; align-items: center; gap: .8rem; font-size: 1rem; }
-.cover-greeting::before { content: ""; width: 2.25rem; height: 1px; background: currentColor; }
-.cover .hero h1 { font-size: clamp(3.1rem, 5.7vw, 6.8rem); line-height: 1.18; font-weight: 500; }
-.cover .hero h1 span { display: block; }
-.cover .hero h1 span + span { margin-inline-start: .9em; }
-.cover .intro { margin-top: 1.4rem; }
-.cover::after { background: linear-gradient(105deg, #241a2cd6, #32223285 39%, transparent 76%); }
+.home-page .cover::after {
+  inset: 0;
+  background: var(--cover-shade);
+}
+.home-page .cover .site-header { z-index: var(--z-navigation); }
+.home-page .cover .hero {
+  align-self: end;
+  padding-block: var(--space-6) clamp(64px, 10svh, 126px);
+  color: var(--cover-ink);
+}
+.home-page .cover-copy { max-width: 44rem; }
+.home-page .cover .hero h1 {
+  color: inherit;
+  font: 500 clamp(3.2rem, 5.6vw, 6.1rem)/1.12 var(--display);
+  letter-spacing: -.047em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.home-page .cover .hero h1 span { display: block; }
+.home-page .cover .intro {
+  margin-block: var(--space-5) 0;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.65;
+  max-width: 36ch;
+}
+.home-page .cover-read {
+  margin-top: var(--space-5);
+  padding: 0 var(--space-5);
+  min-height: 46px;
+  border-radius: var(--radius-pill);
+  background: var(--cover-button);
+  color: var(--cover-button-ink);
+  text-shadow: none;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--duration-fast);
+}
+.home-page .cover-read:is(:hover, :active) { background: var(--cover-button-hover); }
+.home-page .explore-scroll {
+  position: absolute;
+  bottom: var(--space-5);
+  right: max(24px, calc((100% - min(var(--content-max), 100% - 136px)) / 2));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--cover-ink);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.cover .explore-scroll:focus-visible { outline-color: var(--cover-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .cover-copy { animation: hero-arrive .55s var(--ease-out) both; }
+  @keyframes hero-arrive {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
 
 .home-main { padding: 0; }
-.issue-band { background: #332a39; color: #f8f0e9; }
-.issue-inner {
-  display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 3.2fr);
-  gap: clamp(1.5rem, 4vw, 5rem); align-items: baseline;
-  padding-block: clamp(2.1rem, 4vw, 4rem);
+.journal-index { padding-block: clamp(44px, 4.5vw, 72px) var(--section-space); }
+.journal-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
 }
-.issue-byline h2 { color: #f2bbc4; font: 550 1rem/1.6 var(--sans); }
-.issue-byline p { color: #d5c4cf; margin-top: .25rem; font-size: .85rem; }
-.issue-inner .latest-title { margin: 0; color: inherit; font: 500 clamp(1.5rem, 2.7vw, 2.8rem)/1.4 var(--display); }
-.issue-inner .latest-title a { text-decoration: none; }
-.issue-inner .latest-title a:is(:hover, :focus-visible) { color: #ffcfda; text-decoration: underline; text-underline-offset: .18em; }
-.issue-inner .latest-excerpt { max-width: 52em; color: #e0d2d8; font-size: 1rem; }
-:root[data-theme="dark"] .issue-band { background: #302733; }
+.journal-heading h2, .trail-copy h2, .home-pages .leisure > h2 {
+  min-width: 0;
+  overflow-wrap: break-word;
+  font: var(--section-heading);
+  letter-spacing: -.045em;
+}
+.journal-heading .text-link { white-space: nowrap; }
+.journal-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--editorial-gap);
+}
+.journal-lead-link {
+  display: block;
+  padding: clamp(22px, 3.7vw, 54px);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+}
+.journal-lead .latest-title {
+  min-width: 0;
+  overflow-wrap: break-word;
+  font: 500 clamp(1.7rem, 3vw, 3.1rem)/1.24 var(--display);
+  letter-spacing: -.028em;
+  text-wrap: balance;
+}
+.journal-lead .latest-excerpt {
+  margin-block: var(--space-4) var(--space-5);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.journal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.journal-lead-link .journal-meta > span:first-child { color: var(--accent); font-weight: 600; }
+.journal-rows { margin: 0; padding: 0; list-style: none; }
+.journal-rows li { border-bottom: 1px solid var(--line); }
+.journal-rows a { display: block; padding: var(--space-4) 0; }
+.journal-rows li:first-child a { padding-top: 0; }
+.journal-row-title {
+  display: block;
+  font: 500 clamp(1.12rem, 1.65vw, 1.45rem)/1.4 var(--display);
+  text-wrap: pretty;
+}
+.journal-rows .journal-meta { margin-top: var(--space-2); }
+.journal-lead-link:hover .latest-title, .journal-rows a:hover .journal-row-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
 
-.home-pages { padding-block: clamp(3rem, 6vw, 7rem) 1rem; }
-.hiking-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; border: 0; padding: 0; }
-.trail-copy { padding-top: 1rem; border-top: 2px solid var(--accent); }
-.trail-copy h2, .home-pages .leisure > h2, .desk-spread .writing-section-heading h2 {
-  font: 500 clamp(2.2rem, 3.9vw, 4rem)/1.25 var(--display); letter-spacing: -.045em;
+.project-showcase {
+  padding-block: var(--section-space);
+  background: var(--project-ground);
+  color: var(--project-ink);
 }
-.trail-copy .hiking-intro { margin-block: 1.25rem; font-size: 1rem; }
+.project-showcase :is(h2,h3,dt) { color: inherit; }
+.project-showcase :is(a,button):focus-visible { outline-color: var(--project-signal); }
+.project-showcase .text-link { color: var(--project-signal); }
+.project-intro, .project-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--editorial-gap);
+}
+.project-intro {
+  align-items: start;
+  margin-bottom: var(--space-7);
+}
+.project-intro h2 {
+  font: 500 clamp(4rem, 9.4vw, 8rem)/.96 var(--display);
+  letter-spacing: -.065em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.project-lead { font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.55; }
+.project-name-story { color: var(--project-muted); margin-block: var(--space-3); line-height: 1.6; }
+.runtime-card {
+  align-self: start;
+  background: var(--project-panel);
+  border: 1px solid var(--project-rule);
+  border-radius: var(--radius-sm);
+  padding: clamp(16px, 2.25vw, 32px);
+}
+.runtime-card h3 { font: 500 clamp(1.22rem, 2vw, 1.55rem)/1.3 var(--display); }
+.runtime-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) .2fr minmax(0, 1fr) .2fr minmax(0, 1.15fr);
+  align-items: center;
+  margin-block: var(--space-5);
+  font-size: var(--text-sm);
+}
+.runtime-providers, .runtime-targets { display: grid; gap: var(--space-2); }
+.runtime-providers span, .runtime-targets span, .runtime-core {
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--project-rule);
+  border-radius: var(--radius-xs);
+  text-align: center;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.runtime-core { border-color: var(--project-signal); color: var(--project-signal); }
+.flow-wire { height: 1px; background: var(--project-signal); }
+.project-features { margin: 0; }
+.project-features > div {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--project-rule);
+}
+.project-features dt { font-weight: 600; }
+.project-features dd { margin: 0; color: var(--project-muted); line-height: 1.55; }
+
+.home-pages { padding-block: var(--section-space) var(--space-4); }
+.hiking-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  align-items: start;
+  gap: var(--editorial-gap);
+  border: 0;
+  padding: 0;
+}
+.trail-copy { padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.trail-copy .hiking-intro { margin-block: var(--space-4); font-size: 1rem; line-height: 1.65; }
 .hiking-story .hiking-gallery { margin: 0; }
-.hiking-story .featured-photo img { aspect-ratio: 1200/582; }
-.trail-copy .route-list { border-top: 1px solid var(--line); padding-top: 1rem; color: var(--muted); }
-.desk-spread {
-  margin-top: clamp(3rem, 7vw, 7rem); padding-top: clamp(2rem, 4vw, 4rem);
-  border-top: 1px solid var(--line); display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(1.75rem, 5vw, 5rem);
-}
-.desk-spread .writing-section { margin: 0; padding: 0; border: 0; }
-.desk-spread .project {
-  align-self: start; margin: 0; padding: clamp(1.4rem, 3vw, 3rem); border: 0;
-  color: var(--ink); background: var(--surface);
-}
-.desk-spread .writing-rows a { font: 550 clamp(1.1rem, 1.5vw, 1.5rem)/1.55 var(--display); }
-.f1 .interest-title { font: italic 500 clamp(2.5rem, 5vw, 4.5rem)/1.1 Georgia, serif; }
+.hiking-story .featured-photo img { aspect-ratio: 1200 / 650; }
+.trail-copy .route-list { border-top: 1px solid var(--line); padding-top: var(--space-3); color: var(--muted); }
+.trail-copy .text-link { margin-top: var(--space-3); }
+.home-page :is(.journal-index, .project-showcase, .interest-story, .leisure) { scroll-margin-top: 80px; }
+.home-page .site-footer { padding-block: var(--space-5) var(--space-6); }
+
 @media (max-width: 800px) {
-  .cover { min-height: clamp(31rem, 74svh, 43rem); }
-  .cover .hero { padding-block: 2.75rem 8rem; }
-  .cover .hero h1 { font-size: clamp(2.5rem, 8vw, 4.2rem); }
-  .cover::after { background: linear-gradient(108deg, #251928c7, #32223259 70%, transparent); }
-  .hiking-story, .desk-spread { grid-template-columns: 1fr; gap: 1.75rem; }
+  .home-page .cover { min-height: clamp(33rem, 87svh, 48rem); }
+  .home-page .cover::after { background: var(--cover-shade-mobile); }
+  .home-page .cover .cover-photo { object-position: 63% 82%; }
+  .home-page .cover .hero { padding-bottom: var(--space-8); }
+  .home-page .cover .hero h1 { font-size: clamp(2.6rem, 8.7vw, 4.45rem); }
+  .home-page .explore-scroll { right: var(--space-5); bottom: var(--space-4); }
+  .journal-columns, .project-intro, .project-grid, .hiking-story { grid-template-columns: minmax(0, 1fr); }
+  .journal-heading { margin-bottom: var(--space-5); }
+  .journal-rows a, .journal-rows li:first-child a { padding-block: var(--space-4); }
+  .journal-rows { border-top: 1px solid var(--line); }
+  .project-intro { margin-bottom: var(--space-5); gap: var(--space-4); }
+  .runtime-flow { font-size: .78rem; }
   .trail-copy { max-width: 38em; }
 }
-@media (max-width: 620px) {
-  .issue-inner { grid-template-columns: 1fr; gap: .75rem; }
-  .issue-byline { display: flex; align-items: baseline; gap: 1rem; }
-  .issue-byline p { margin: 0; }
-  .cover .hero h1 span + span { margin-inline-start: .45em; }
-}
-@media (forced-colors: active) {
-  .issue-band, .desk-spread .project { border-block: 1px solid CanvasText; }
-}
-
 @media (max-width: 720px) {
   .cover .liquid-nav .nav-github { display: none; }
 }
 @media (max-width: 430px) {
   .cover .liquid-nav > a { padding-inline: 6px; }
+}
+
+/* A visible focus ring over photography and a stable surface behind menu text. */
+.home-page .site-header:not(.is-docked) .header-controls > button:focus-visible,
+.home-page .site-header:not(.is-docked) .header-controls details > summary:focus-visible {
+  outline-color: var(--cover-ink);
+  box-shadow: 0 0 0 4px var(--cover-button-ink);
+}
+.home-page .header-controls :is(.language-menu, .theme-menu) {
+  background: var(--surface-2);
 }

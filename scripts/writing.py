@@ -105,9 +105,14 @@ def title_phrases(title, class_name, separator='<wbr>'):
 def featured_writing(posts, home, ui):
     rows = []
     for p in posts[:3]:
-        meta = ui["read_time"].format(n=p["minutes"]) + " · " + ui["units"].format(n=f'{p["words"]:,}')
-        rows.append(f'<li><time datetime="{p["date"]}">{p["date"]}</time><div><a href="{home}writing/{p["slug"]}/">{E(p["title"])}<span aria-hidden="true"> ↗</span></a><p>{E(p["excerpt"])}</p><small class="featured-read-meta">{E(meta)}</small></div></li>')
-    return '<ul class="writing-rows">'+''.join(rows)+'</ul>'
+        time = ui["read_time"].format(n=p["minutes"])
+        rows.append(
+            f'<li><a href="{home}writing/{p["slug"]}/">'
+            f'<span class="journal-row-title">{E(p["title"])}</span>'
+            f'<span class="journal-meta"><time datetime="{p["date"]}">{p["date"]}</time>'
+            f'<span>{E(time)}</span></span></a></li>'
+        )
+    return '<ul class="journal-rows">'+''.join(rows)+'</ul>'
 
 
 def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, copy, ui, posts):
