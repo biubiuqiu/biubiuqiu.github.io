@@ -102,3 +102,16 @@ GitHub Pages 使用 **Deploy from a branch → main → /(root)**；`.nojekyll` 
 - `pagefind/`：静态生成后的三语言搜索索引。网站无运行时 Node 或后端服务；Node 仅用于构建索引。
 
 修改内容后执行 `npm ci && npm run build`，提交 HTML、源码及更新后的 `pagefind/`。仅运行 Python 生成器时不会更新全文搜索索引。无需将博客迁移到 React。
+
+## Cloudflare Pages
+
+构建环境使用以下设置，静态文件发布到 `dist/`：
+
+- Production branch: `main`
+- Build command: `python3 -m pip install -r requirements.txt && npm ci && npm run build && python3 scripts/build_pages.py`
+- Build output directory: `dist`
+- Environment variable: `SITE_BASE_URL=https://deniswen.com/`
+
+`SITE_BASE_URL` 控制生成的 canonical、hreflang、Open Graph、站点地图和订阅链接。
+没有设置时仍使用 GitHub Pages 地址。构建脚本仅打包网站所需的资源，包括
+PhotoSwipe 运行时使用的 `src/photo-dimensions.json`。

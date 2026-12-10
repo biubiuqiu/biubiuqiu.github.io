@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
@@ -13,7 +14,7 @@ from demo_locales import build_demo_locales
 from writing import featured_writing, build_writing, load_posts, title_phrases
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE_URL = "https://biubiuqiu.github.io/"
+BASE_URL = os.environ.get("SITE_BASE_URL", "https://biubiuqiu.github.io/").rstrip("/") + "/"
 LANGUAGES = {
     "zh-CN": {"label": "中文", "path": "", "og_locale": "zh_CN"},
     "en": {"label": "English", "path": "en", "og_locale": "en_US"},
@@ -21,7 +22,7 @@ LANGUAGES = {
 }
 TOKENS = re.compile(r"\{\{([a-z_0-9]+)\}\}")
 RAW_KEYS = {"alternates", "og_alternates", "locale_menu", "theme_menu", "theme_bootstrap", "hiking_gallery", "featured_writing", "latest_title", "album_sections", "album_links", "album_alternates"}
-SYSTEM_KEYS = RAW_KEYS | {"lang", "canonical", "asset_prefix", "og_locale", "latest_slug", "latest_date", "latest_excerpt", "latest_read_time", "album_count", "album_path", "album_canonical", "home_path"}
+SYSTEM_KEYS = RAW_KEYS | {"lang", "site_base_url", "canonical", "asset_prefix", "og_locale", "latest_slug", "latest_date", "latest_excerpt", "latest_read_time", "album_count", "album_path", "album_canonical", "home_path"}
 
 
 def url_for(language: str) -> str:
@@ -129,6 +130,7 @@ def build() -> None:
             "home_path": home,
             "album_path": url_for(language).removeprefix(BASE_URL.rstrip("/")) + "gallery/",
             "canonical": url_for(language),
+            "site_base_url": BASE_URL,
             "asset_prefix": "../" if meta["path"] else "./",
             "og_locale": meta["og_locale"],
             "alternates": "\n".join(alternates),
