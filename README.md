@@ -117,10 +117,6 @@ GitHub Pages 使用 **Deploy from a branch → main → /(root)**；`.nojekyll` 
 PhotoSwipe 运行时使用的 `src/photo-dimensions.json`。
 
 
-首次生产部署已使用 Direct Upload。Cloudflare 的 GitHub 安装授权尚需完成；
-在 Git 自动构建启用前，推送源码后需重新执行上述构建并部署生成的 `dist/`。
-可使用已获 Pages Write 授权的 Wrangler：
-
-```sh
-npx wrangler pages deploy dist --project-name denis-wen-blog --branch main
-```
+Cloudflare Pages 项目 `denis-wen-blog` 已连接 GitHub 仓库 `biubiuqiu/biubiuqiu.github.io`。
+推送到 `main` 后将自动构建并发布到正式域名，无需手动上传 `dist/` 或另设 GitHub Actions。
+其他分支默认生成独立的预览部署；在 Cloudflare Pages 的部署页面可以查看构建日志及部署状态。
