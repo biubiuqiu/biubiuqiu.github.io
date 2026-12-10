@@ -4,9 +4,9 @@
 
 | 语言 | 地址 |
 | --- | --- |
-| 中文 | <https://biubiuqiu.github.io/> |
-| English | <https://biubiuqiu.github.io/en/> |
-| 日本語 | <https://biubiuqiu.github.io/ja/> |
+| 中文 | <https://deniswen.com/> |
+| English | <https://deniswen.com/en/> |
+| 日本語 | <https://deniswen.com/ja/> |
 
 每个版本都有对应的 HTML 语言标记、页面标题、简介、canonical、hreflang 和社交分享信息。页头的原生 HTML 菜单提供语言切换；根地址默认中文，不强制重定向访客。
 
@@ -113,5 +113,14 @@ GitHub Pages 使用 **Deploy from a branch → main → /(root)**；`.nojekyll` 
 - Environment variable: `SITE_BASE_URL=https://deniswen.com/`
 
 `SITE_BASE_URL` 控制生成的 canonical、hreflang、Open Graph、站点地图和订阅链接。
-没有设置时仍使用 GitHub Pages 地址。构建脚本仅打包网站所需的资源，包括
+默认使用正式域名 `https://deniswen.com/`。原 GitHub Pages 地址仍可访问。构建脚本仅打包网站所需的资源，包括
 PhotoSwipe 运行时使用的 `src/photo-dimensions.json`。
+
+
+首次生产部署已使用 Direct Upload。Cloudflare 的 GitHub 安装授权尚需完成；
+在 Git 自动构建启用前，推送源码后需重新执行上述构建并部署生成的 `dist/`。
+可使用已获 Pages Write 授权的 Wrangler：
+
+```sh
+npx wrangler pages deploy dist --project-name denis-wen-blog --branch main
+```

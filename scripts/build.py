@@ -14,7 +14,7 @@ from demo_locales import build_demo_locales
 from writing import featured_writing, build_writing, load_posts, title_phrases
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE_URL = os.environ.get("SITE_BASE_URL", "https://biubiuqiu.github.io/").rstrip("/") + "/"
+BASE_URL = os.environ.get("SITE_BASE_URL", "https://deniswen.com/").rstrip("/") + "/"
 LANGUAGES = {
     "zh-CN": {"label": "中文", "path": "", "og_locale": "zh_CN"},
     "en": {"label": "English", "path": "en", "og_locale": "en_US"},
