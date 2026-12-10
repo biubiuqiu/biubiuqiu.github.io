@@ -5,7 +5,7 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 PUBLIC_DIRS = ("assets", "en", "ja", "gallery", "writing", "pagefind", "vendor")
-PUBLIC_FILES = ("index.html", "atom.xml", "sitemap.xml", "favicon.svg")
+PUBLIC_FILES = ("index.html", "atom.xml", "sitemap.xml", "favicon.svg", "favicon.ico")
 
 
 def package():

@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="#de8d6c"><path d="M224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Denis Wen — Alpine dawn</title>
+  <style>
+    .ridge { fill: #302936; }
+    .snow { fill: #de8d6c; }
+    .sun { fill: #b96e5b; }
+    @media (prefers-color-scheme: dark) {
+      .ridge { fill: #f0e9e5; }
+      .snow { fill: #bc7262; }
+      .sun { fill: #f3b49b; }
+    }
+  </style>
+  <circle class="sun" cx="47" cy="13" r="6"/>
+  <path class="ridge" d="M3 53 25 9 38 34 45 24 61 53Z" stroke-linejoin="round"/>
+  <path class="snow" d="m25 9 13 25-9-7-5 8-5-10-9 14Z"/>
+</svg>
