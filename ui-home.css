@@ -1,10 +1,10 @@
 .home-page .leisure-spread { display:block; }
 .home-page .games { border:0; padding:0; margin-top:64px; }
 .home-page .movies,.home-page .games,.home-page .f1 { min-width:0; }
-.home-page .film-posters,.home-page .game-posters,.home-page .f1-gallery { display:flex; overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x mandatory; gap:16px; scrollbar-width:thin; padding-bottom:8px; }
-.home-page .film-card { flex:0 0 clamp(150px,17vw,230px); scroll-snap-align:start; }
-.home-page .game-poster { flex:0 0 clamp(150px,20vw,240px); scroll-snap-align:start; }
-.home-page .f1-figure { flex:0 0 65%; min-width:0; margin:0; scroll-snap-align:start; }
+.home-page .film-posters,.home-page .game-posters,.home-page .f1-gallery { display:flex; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:none; gap:16px; scrollbar-width:thin; padding-bottom:8px; }
+.home-page .film-card { flex:0 0 clamp(150px,17vw,230px); }
+.home-page .game-poster { flex:0 0 clamp(150px,20vw,240px); }
+.home-page .f1-figure { flex:0 0 65%; min-width:0; margin:0; }
 .home-page .f1-gallery img { aspect-ratio:3/2; object-fit:cover; }
 .home-page .film-card h4 { font-size:1rem; }
 .home-page .film-card p { font-size:.875rem; line-height:1.55; }
@@ -17,7 +17,8 @@
 .carousel-toolbar button:disabled { opacity:.35; cursor:default; }
 .carousel-viewport.is-embla { overflow:hidden; }
 .carousel-viewport.is-embla > [data-carousel] { overflow:visible; scroll-snap-type:none; touch-action:pan-y pinch-zoom; }
-.carousel-viewport.is-embla > [data-carousel] > * { min-width:0; }
+.carousel-viewport > [data-carousel] img { user-select:none; -webkit-user-drag:none; }
+.carousel-viewport > [data-carousel] > * { min-width:0; }
 .detail-body { padding:28px; }
 .detail-body img { display:block; width:min(100%,300px); max-height:50vh; object-fit:contain; margin:auto; }
 .detail-body h2 { font:500 2rem/1.3 var(--display); margin:18px 0 8px; }
