@@ -176,6 +176,27 @@
       "height": 623,
       "bytes": 752659,
       "sha256": "24e329a6e6d84679d700f5619abd883b9761e1c237b2f49115626c54f7a586a7"
+    },
+    {
+      "path": "assets/interests/full/verstappen-spielberg-2026.jpg",
+      "width": 935,
+      "height": 623,
+      "bytes": 623456,
+      "sha256": "5da5472c51d54a6f103710abb38be87d549536b5b5217eccdc72b602147fdae3"
+    },
+    {
+      "path": "assets/interests/full/verstappen-marina-bay-2026.jpg",
+      "width": 935,
+      "height": 623,
+      "bytes": 784467,
+      "sha256": "75851c37a925e11ad87dcb88056557092445c17ca90d40d139444fa0ad35a260"
+    },
+    {
+      "path": "assets/interests/full/verstappen-vegas-sphere-2026.jpg",
+      "width": 935,
+      "height": 623,
+      "bytes": 502328,
+      "sha256": "33fea88b0c0db436832a73d0c259c0251e2d39f64d689e85c671b0a0dbed54a1"
     }
   ]
 }
