@@ -127,7 +127,7 @@ def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, c
     def shell(title,description,path,body,post=None,hero=''):
         extras = '<link rel="stylesheet" href="/archive-filter.css?v=3">'
         if not post:
-            extras += '<link rel="stylesheet" href="/cinema.css?v=1"><script defer src="/scenes.js?v=1"></script><script defer src="/cinema.js?v=1"></script>'
+            extras += '<link rel="stylesheet" href="/cinema.css?v=2"><script defer src="/scenes.js?v=2"></script>'
         if post:
             slug=post['slug']
             assets={'agent-context-management':(['context-demos'],['context-demos']), 'agent-tool-design':(['context-demos','tool-demos','parameter-demos'],['tool-demos','parameter-demos']), 'agent-sandbox-workspace':(['context-demos','sandbox-demos'],['sandbox-demos']), 'agent-sandbox-economics':(['sandbox-capacity'],['sandbox-capacity'])}

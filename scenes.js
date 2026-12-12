@@ -18,16 +18,24 @@
     frame = 0;
     // Read stable, unanimated boxes before writing any animation times.
     const height = innerHeight;
+    const remaining = Math.max(0, root.scrollHeight - height - scrollY);
     const updates = [];
     for (const el of active) {
-      const {top} = el.getBoundingClientRect();
+      // A block that lifts itself needs its layout position, independent
+      // of its current translation. Otherwise the motion feeds back on itself.
+      const parent = el.hasAttribute('data-reveal') && el.offsetParent;
+      const top = parent
+        ? parent.getBoundingClientRect().top + parent.clientTop + el.offsetTop
+        : el.getBoundingClientRect().top;
       // Mobile browser chrome can change innerHeight mid-swipe. Tie the
       // opening to the actual sticky travel, which uses stable viewport units.
       const span = el === opening && tall.matches
         ? Math.max(1, opening.offsetHeight - cover.offsetHeight)
         : height;
       for (const cue of scenes.get(el)) {
-        const progress = clamp((cue.start - top / span) / (cue.start - cue.end));
+        // The last caption must finish even on very tall screens.
+        const end = cue.end > 0 ? Math.min(cue.start - .04, Math.max(cue.end, (top - remaining) / span)) : cue.end;
+        const progress = clamp((cue.start - top / span) / (cue.start - end));
         if (progress !== cue.progress) updates.push([cue, progress]);
       }
     }
@@ -59,8 +67,19 @@
     scenes.get(anchor).push({animation, start, end});
   }
 
+  // Each block travels with its own position, including after reflow or filtering.
+  function reveal(el, delay = 0, distance = 32) {
+    if (!el) return;
+    el.setAttribute('data-reveal', '');
+    cue(el, el, 1 - delay, .69 - delay, [
+      {opacity:0, transform:'translateY('+distance+'px)'},
+      {opacity:1, transform:'none'}
+    ], 'cubic-bezier(.28,.12,.24,1)');
+  }
+
   function build() {
     observer.disconnect();
+    for (const el of document.querySelectorAll('[data-reveal]')) el.removeAttribute('data-reveal');
     active.clear();
     for (const cues of scenes.values()) for (const {animation} of cues) animation.cancel();
     scenes.clear();
@@ -73,7 +92,7 @@
     const rest = {opacity:1, transform:'none'};
     const lift = (y=rise) => [{opacity:0, transform:'translateY('+y+'px)'}, rest];
 
-    const options = {cue, mobile, tall:tall.matches, find, lift, rest, rise, opening};
+    const options = {cue, reveal, mobile, tall:tall.matches, find, lift, rest, rise, opening};
     if (opening) window.homeScenes?.(options);
     else if (find('.album-page')) albumScenes(options);
     else if (find('.archive-page')) archiveScenes(options);
@@ -85,49 +104,51 @@
   addEventListener('resize', schedule);
   addEventListener('pageshow', schedule);
   // Filters change geometry without necessarily scrolling the document.
-  for (const group of document.querySelectorAll('.album-index,.archive-filter-tabs')) {
-    group.addEventListener('tabschange', schedule);
-  }
+  document.addEventListener('tabschange', schedule, true);
   document.addEventListener('DOMContentLoaded', build, {once:true});
 
-  function albumScenes({cue, find, lift, mobile}) {
+  function albumScenes({cue, find, reveal, mobile}) {
     const cover = find('.album-heading');
     cue(cover, find('.album-scenery'), 0, -.7, [
       {transform:'scale(1.04)'}, {transform:'translateY(9%) scale(1.31)'}
     ], 'linear');
     for (const group of document.querySelectorAll('.album-group')) {
-      cue(group, group.querySelector('h2'), .98, .66, lift(35));
+      reveal(group.querySelector('h2'), 0, 40);
+      reveal(group.querySelector('header span'), .05, 20);
       group.querySelectorAll('figure').forEach((frame, i) => {
         const offset = mobile ? 0 : (i % 2) * .08;
-        const crop = i % 2 ? '0% 0% 0% 42%' : '0% 42% 0% 0%';
+        const crop = mobile ? '10% 6% 15% 6%' : i % 2 ? '5% 0% 5% 22%' : '5% 22% 5% 0%';
         cue(frame, frame.querySelector('a'), 1-offset, .5-offset, [
-          {clipPath:'inset('+crop+')'}, {clipPath:'inset(0% 0% 0% 0%)'}
+          {opacity:.08, clipPath:'inset('+crop+')'},
+          {opacity:1, clipPath:'inset(0% 0% 0% 0%)'}
         ]);
         cue(frame, frame.querySelector('img'), 1-offset, .24, [
           {transform:'scale(1.19)'}, {transform:'none'}
         ]);
-        cue(frame, frame.querySelector('figcaption'), 1, .55, lift(24));
+        reveal(frame.querySelector('figcaption'), 0, 18);
       });
     }
   }
 
-  function archiveScenes({cue, find, rest, mobile}) {
+  function archiveScenes({cue, find, reveal, rest, mobile}) {
     const mast = find('.archive-masthead');
     cue(mast, mast.querySelector('h1'), .05, -.28, [
       rest, {opacity:.12,transform:'translateY(28px) scale(.86)'}
     ], 'linear');
-    document.querySelectorAll('.archive-card').forEach((row,i) => {
-      // Keep the list anchors, filters and hit targets in document flow.
-      const direction = i%2 ? 1 : -1;
-      const dx = direction * (mobile ? 24 : 84);
-      cue(row, row.querySelector('.archive-summary,.archive-entry'), 1, .63, [
-        {transform:'translateX('+dx+'px)', opacity:.15}, rest
+    document.querySelectorAll('.archive-card').forEach(row => {
+      reveal(row.querySelector('.card-meta'), 0, 18);
+      reveal(row.querySelector('h2'), .025, mobile ? 26 : 42);
+      reveal(row.querySelector('.archive-entry p'), .045, 24);
+      reveal(row.querySelector('.post-tags'), .055, 18);
+      const thumb = row.querySelector('.archive-thumb');
+      if (!thumb) return;
+      // Keep the cover's full width, especially when it sits below the text.
+      cue(thumb, thumb, 1, .58, [
+        {opacity:.08, clipPath:'inset(12% 5% 16% 5% round 10px)'},
+        {opacity:1, clipPath:'inset(0% 0% 0% 0% round 4px)'}
       ]);
-      cue(row, row.querySelector('.archive-thumb'), 1, .55, [
-        {clipPath:'inset(0 0 0 85% round 16px)'}, {clipPath:'inset(0 0 0 0% round 4px)'}
-      ]);
-      cue(row, row.querySelector('img'), 1, .35, [
-        {transform:'scale(1.22)'}, {transform:'none'}
+      cue(thumb, thumb.querySelector('img'), 1, .42, [
+        {transform:'scale(1.14)'}, {transform:'none'}
       ]);
     });
   }

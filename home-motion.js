@@ -1,5 +1,5 @@
 // Choreography for the home page. The shared clock is in scenes.js.
-window.homeScenes = ({cue, mobile, tall, find, lift, rest, rise, opening}) => {
+window.homeScenes = ({cue, reveal, mobile, tall, find, lift, rest, rise, opening}) => {
   // Opening: let the lettering drift away, then let the photograph
   // become a print on the same paper as the article index.
   if (tall) {
@@ -36,22 +36,28 @@ window.homeScenes = ({cue, mobile, tall, find, lift, rest, rise, opening}) => {
     ], 'linear');
   }
 
-  cue(find('.journal-index'), find('.journal-heading'), 1, .68, lift());
-  cue(find('.journal-columns'), find('.journal-lead'), 1, .56, [
-    {opacity:.25, transform:'translateY(42px) scale(.93)'}, rest
+  const heading = find('.journal-heading');
+  reveal(heading, 0, rise);
+  const landscape = find('.lead-landscape');
+  cue(landscape, landscape, 1, .54, [
+    {opacity:.1, clipPath:'inset(10% 9% 12% 9%)'},
+    {opacity:1, clipPath:'inset(0% 0% 0% 0%)'}
   ]);
-  document.querySelectorAll('.journal-rows li').forEach((row,i) => {
-    cue(row, row.querySelector('a'), .99, .74-i*.04, lift(28));
-  });
+  reveal(find('.latest-title'), 0, rise);
+  reveal(find('.latest-excerpt'), .035, 28);
+  reveal(find('.journal-lead .journal-meta'), .055, 18);
+  document.querySelectorAll('.journal-rows li').forEach(row => reveal(row, 0, 36));
 
   cue(find('.project-showcase'), find('.project-inner'), 1, .33, [
     {clipPath:'inset(0 38% 0 38% round 22px)'}, {clipPath:'inset(0 0% 0 0% round 0px)'}
   ]);
   // Draw the architecture in execution order.
   const project = find('.project-grid');
-  cue(find('.project-inner'), find('.project-intro > div'), 1, .54, [
-    {opacity:.1, transform:'translateY(42px) scale(.86)'}, rest
-  ]);
+  reveal(find('.project-label'), 0, 20);
+  reveal(find('#project-title'), .025, rise);
+  reveal(find('.project-lead'), .04);
+  reveal(find('.project-name-story'), .06);
+  reveal(find('.project-intro .text-link'), .07, 18);
   cue(project, find('.runtime-card'), 1, .6, [
     {opacity:.2, transform:'perspective(1100px) rotateX(12deg) scale(.9)'}, rest
   ]);
@@ -63,7 +69,8 @@ window.homeScenes = ({cue, mobile, tall, find, lift, rest, rise, opening}) => {
     ]);
   });
   document.querySelectorAll('.project-features > div').forEach(item => {
-    cue(item, item.querySelector('dd'), 1, .78, lift(18));
+    reveal(item.querySelector('dt'), 0, 24);
+    reveal(item.querySelector('dd'), .04, 18);
   });
 
   // A pinned cut from the foggy pass to the sunlit glacier.
@@ -97,7 +104,23 @@ window.homeScenes = ({cue, mobile, tall, find, lift, rest, rise, opening}) => {
   cue(mountain, mountain?.querySelector('img'), 1, .26, [
     {transform:'scale(1.18)'}, {transform:'none'}
   ]);
-  cue(find('.trail-copy'), find('.hiking-intro'), .96, .64, lift());
+  reveal(find('#hiking-title'), 0, rise);
+  reveal(find('.hiking-intro'), .04);
+  reveal(find('.trail-copy .text-link'), .05, 18);
+  const routes = find('.route-list');
+  routes?.querySelectorAll('li').forEach((route, i) => {
+    cue(routes, route, 1 - i*.024, .76 - i*.024, lift(20));
+  });
+  document.querySelectorAll('.thumbnail-photo').forEach((thumb, i) => {
+    const lag = (i % (mobile ? 4 : 7)) * .022;
+    cue(thumb, thumb.querySelector('figure'), 1-lag, .74-lag, lift(26));
+  });
+
+  // Let headings, captions and paragraphs arrive at their actual reading
+  // positions. In particular, the games text follows the entire poster row.
+  document.querySelectorAll('#leisure-title,#movies-title,#games-title,#agent-title').forEach(el => reveal(el, 0, rise));
+  document.querySelectorAll('.movies > p,.games > p,.agent > p,.f1 > p').forEach(el => reveal(el, .015));
+  document.querySelectorAll('.game-notes > div').forEach(el => reveal(el));
   document.querySelectorAll('.film-posters,.game-posters').forEach(track => {
     [...track.children].forEach((card,i) => {
       const offset = Math.min(i,mobile ? 2 : 5)*.035;
@@ -126,5 +149,6 @@ window.homeScenes = ({cue, mobile, tall, find, lift, rest, rise, opening}) => {
   cue(closing, closing?.querySelector('img'), 1, .12, [
     {transform:'scale(1.2) translateY(-6%)'}, {transform:'none'}
   ], 'linear');
-  cue(closing, closing?.querySelector('div'), .95, .56, lift());
+  reveal(closing?.querySelector('p'), 0, rise);
+  reveal(closing?.querySelector('a'), 0, 24);
 };
