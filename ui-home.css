@@ -102,9 +102,18 @@
   min-height:max(38rem,100svh);
   grid-template-rows:1fr;
   grid-template-columns:minmax(0,1fr);
+  background:transparent;
   --cover-shade:linear-gradient(180deg,#2017296b,#35233078 35%,#35233069 58%,transparent 78%,#0b0d1b9c);
 }
-.home-page .cover::after { background:var(--cover-shade); }
+/* The frame clips the image only. The fixed glass navigation stays outside. */
+.home-page .cover::before,.home-page .cover::after { content:none; }
+.cover-frame {
+  position:absolute; inset:0; overflow:hidden; isolation:isolate;
+  z-index:-1; background:#423844;
+}
+.cover-frame::after {
+  content:""; position:absolute; inset:0; background:linear-gradient(#221a2c78,transparent 145px),var(--cover-shade);
+}
 .home-page .cover .site-header { grid-area:1/1; align-self:start; }
 .enhanced-nav .home-page .cover .site-header {
   position:fixed; inset:0 0 auto; margin:auto; max-width:var(--content-max);
@@ -139,13 +148,6 @@
 .cover-read:hover span { transform:translate(3px,-3px); }
 .print-caption { position:absolute; inset:auto 0 36px; display:flex; justify-content:space-between; align-items:center; font:12px var(--sans); letter-spacing:.1em; }
 .home-page .cover .explore-scroll { left:50%; right:auto; transform:translateX(-50%); bottom:22px; }
-@media(prefers-reduced-motion:no-preference) {
-  @supports (animation-timeline:scroll()) {
-    .home-page .cover .hero { animation:soft-exit linear both; animation-timeline:scroll(root); animation-range:0 62svh; }
-    @keyframes soft-exit { from {transform:translateY(0)} 35% {opacity:1} to {opacity:0;transform:translateY(13svh)} }
-    .home-page .cover .hero:has(:focus-visible) { animation:none; }
-  }
-}
 @media(max-width:800px) {
   .home-page .cover .hero { padding:6rem 0 10rem; }
   .home-page .cover .hero h1 span { display:block; }
@@ -184,4 +186,21 @@
   .home-page .project-features { display:grid; grid-template-columns:1fr 1fr; gap:12px 28px; }
   .home-page .project-features > div { display:block; }
   .home-page .project-features dd { margin-top:6px; font-size:.9rem; }
+}
+
+/* Reserve a short sticky interval for the camera move. Without JS the
+   cover remains a normal, full-height photograph. */
+@media (prefers-reduced-motion:no-preference) and (min-height:640px) {
+  .has-motion .opening::after { content:""; display:block; height:52svh; }
+  .has-motion .opening .cover { position:sticky; top:0; }
+  @media (max-width:800px) {
+    .has-motion .opening::after { height:40svh; }
+  }
+}
+.has-motion .featured-photo figure,.has-motion .closing-print { overflow:clip; }
+.has-motion .flow-wire { transform-origin:left center; }
+.has-motion .race-number { transform-origin:left center; }
+.has-motion .cover .hero:focus-within,
+.has-motion .home-main :is(.journal-lead,.journal-rows li,.featured-photo,.carousel-shell,.film-card,.game-poster,.closing-print > div):focus-within {
+  opacity:1!important; transform:none!important; clip-path:none!important;
 }
