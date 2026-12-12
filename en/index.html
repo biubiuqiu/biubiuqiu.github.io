@@ -47,10 +47,10 @@
     <script src="../theme.js?v=8" defer></script>
     <script src="../liquid-nav.js?v=4" defer></script>
     <script src="/vendor/embla/embla-carousel.umd.js" defer></script>
-    <script src="/ui.js?v=4" defer></script>
+    <script src="/ui.js?v=5" defer></script>
     <script type="module" src="/photo-gallery.js?v=4"></script>
-    <link rel="stylesheet" href="/design.css?v=3">
-    <link rel="stylesheet" href="/ui-home.css?v=5">
+    <link rel="stylesheet" href="/design.css?v=4">
+    <link rel="stylesheet" href="/ui-home.css?v=6">
   </head>
   <body class="home-page" data-search-label="Search" data-nav-label="Navigation">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -91,12 +91,17 @@
       </header>
       <section class="hero page-width" aria-labelledby="intro-title">
         <div class="cover-copy">
-          <h1 id="intro-title"><span>Stay curious.</span> <span>Keep exploring.</span></h1>
+          <svg class="ridge" viewBox="0 0 186 40" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true">
+            <path d="M0 33h48l15-10 7 3 20-21 13 14 6-4 17 14 6-2 8 6h46M74 33 89 15l-2 10 6-3 6 11M102 20l10 11"/>
+            <circle cx="119" cy="8" r="4" fill="currentColor" stroke="none"/>
+          </svg>
+          <h1 id="intro-title"><span>Stay curious.</span><span>Keep exploring.</span></h1>
           <p class="intro">Exploring AI agents, with time for trails, films, games, and F1.</p>
-          <a class="cover-read" href="/en/writing/" hreflang="en">Read the journal <span aria-hidden="true">↗</span></a>
+          <div class="cover-actions"><a class="cover-read" href="/en/writing/" hreflang="en">Read the journal <span aria-hidden="true">↗</span></a>
+            <a class="cover-read" href="/en/gallery/">Along the trail <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
-      <small class="print-caption page-width">Peaks at dusk　/　© Denis Wen</small>
+      <div class="print-caption page-width"><span>© Denis Wen</span><span>Peaks at dusk</span></div>
       <a class="explore-scroll" href="#main"><span class="sr-only">Scroll to explore</span><span aria-hidden="true">↓</span></a>
     </div>
     <main class="home-main" id="main" data-pagefind-body><span class="sr-only" data-pagefind-meta="title">Denis Wen · Lester</span>
@@ -108,6 +113,7 @@
         <div class="journal-columns">
           <article class="journal-lead" aria-labelledby="latest-title">
             <a class="journal-lead-link" href="/en/writing/inside-an-agent-runtime/" hreflang="en">
+              <img class="lead-landscape" src="../assets/hiking/img_1209.webp" alt="" width="1200" height="448" loading="lazy">
               <h3 class="latest-title" id="latest-title"><span class="card-title-phrase">Inside an Agent Runtime:</span><wbr><span class="card-title-phrase">Three Quotes, One Email, and No Duplicate Send</span></h3>
               <p class="latest-excerpt">Follow a quote comparison through approval and delivery to see how the execution loop, model interface, tools, sandbox, and scheduler fit together.</p>
               <div class="journal-meta"><span>Latest article</span><time datetime="2026-11-24">2026-11-24</time><span>13 min read</span></div>

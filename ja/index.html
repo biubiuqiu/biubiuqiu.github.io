@@ -47,10 +47,10 @@
     <script src="../theme.js?v=8" defer></script>
     <script src="../liquid-nav.js?v=4" defer></script>
     <script src="/vendor/embla/embla-carousel.umd.js" defer></script>
-    <script src="/ui.js?v=4" defer></script>
+    <script src="/ui.js?v=5" defer></script>
     <script type="module" src="/photo-gallery.js?v=4"></script>
-    <link rel="stylesheet" href="/design.css?v=3">
-    <link rel="stylesheet" href="/ui-home.css?v=5">
+    <link rel="stylesheet" href="/design.css?v=4">
+    <link rel="stylesheet" href="/ui-home.css?v=6">
   </head>
   <body class="home-page" data-search-label="検索" data-nav-label="ナビゲーション">
     <a class="skip-link" href="#main">本文へ移動</a>
@@ -91,12 +91,17 @@
       </header>
       <section class="hero page-width" aria-labelledby="intro-title">
         <div class="cover-copy">
-          <h1 id="intro-title"><span>好奇心を持って、</span> <span>探究し続ける。</span></h1>
+          <svg class="ridge" viewBox="0 0 186 40" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true">
+            <path d="M0 33h48l15-10 7 3 20-21 13 14 6-4 17 14 6-2 8 6h46M74 33 89 15l-2 10 6-3 6 11M102 20l10 11"/>
+            <circle cx="119" cy="8" r="4" fill="currentColor" stroke="none"/>
+          </svg>
+          <h1 id="intro-title"><span>好奇心を持って、</span><span>探究し続ける。</span></h1>
           <p class="intro">AIエージェントを探究し、山歩き、映画、ゲーム、F1も楽しんでいます。</p>
-          <a class="cover-read" href="/ja/writing/" hreflang="ja">記事を読む <span aria-hidden="true">↗</span></a>
+          <div class="cover-actions"><a class="cover-read" href="/ja/writing/" hreflang="ja">記事を読む <span aria-hidden="true">↗</span></a>
+            <a class="cover-read" href="/ja/gallery/">道中の風景 <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
-      <small class="print-caption page-width">夕映えの雪峰　/　© Denis Wen</small>
+      <div class="print-caption page-width"><span>© Denis Wen</span><span>夕映えの雪峰</span></div>
       <a class="explore-scroll" href="#main"><span class="sr-only">スクロールして見る</span><span aria-hidden="true">↓</span></a>
     </div>
     <main class="home-main" id="main" data-pagefind-body><span class="sr-only" data-pagefind-meta="title">Denis Wen · Lester</span>
@@ -108,6 +113,7 @@
         <div class="journal-columns">
           <article class="journal-lead" aria-labelledby="latest-title">
             <a class="journal-lead-link" href="/ja/writing/inside-an-agent-runtime/" hreflang="ja">
+              <img class="lead-landscape" src="../assets/hiking/img_1209.webp" alt="" width="1200" height="448" loading="lazy">
               <h3 class="latest-title" id="latest-title"><span class="card-title-phrase">エージェントランタイムの仕組み：</span><wbr><span class="card-title-phrase">3件の見積もりから、メールを一度だけ送るまで</span></h3>
               <p class="latest-excerpt">見積もりの比較から承認、メール送信までを追い、実行ループ、モデルとの接続、ツール、サンドボックス、スケジューラの役割を読み解く。</p>
               <div class="journal-meta"><span>最近の記事</span><time datetime="2026-11-24">2026-11-24</time><span>読了目安 22 分</span></div>

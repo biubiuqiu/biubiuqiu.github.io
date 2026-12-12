@@ -26,10 +26,10 @@
     <script src="{{asset_prefix}}theme.js?v=8" defer></script>
     <script src="{{asset_prefix}}liquid-nav.js?v=4" defer></script>
     <script src="/vendor/embla/embla-carousel.umd.js" defer></script>
-    <script src="/ui.js?v=4" defer></script>
+    <script src="/ui.js?v=5" defer></script>
     <script type="module" src="/photo-gallery.js?v=4"></script>
-    <link rel="stylesheet" href="/design.css?v=3">
-    <link rel="stylesheet" href="/ui-home.css?v=5">
+    <link rel="stylesheet" href="/design.css?v=4">
+    <link rel="stylesheet" href="/ui-home.css?v=6">
   </head>
   <body class="home-page" data-search-label="{{global_search}}" data-nav-label="{{global_nav}}">
     <a class="skip-link" href="#main">{{skip_link}}</a>
@@ -56,12 +56,17 @@
       </header>
       <section class="hero page-width" aria-labelledby="intro-title">
         <div class="cover-copy">
-          <h1 id="intro-title"><span>{{hero_first}}</span> <span>{{hero_second}}</span></h1>
+          <svg class="ridge" viewBox="0 0 186 40" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true">
+            <path d="M0 33h48l15-10 7 3 20-21 13 14 6-4 17 14 6-2 8 6h46M74 33 89 15l-2 10 6-3 6 11M102 20l10 11"/>
+            <circle cx="119" cy="8" r="4" fill="currentColor" stroke="none"/>
+          </svg>
+          <h1 id="intro-title"><span>{{hero_first}}</span><span>{{hero_second}}</span></h1>
           <p class="intro">{{intro_line_2}}</p>
-          <a class="cover-read" href="{{home_path}}writing/" hreflang="{{lang}}">{{read_articles}} <span aria-hidden="true">↗</span></a>
+          <div class="cover-actions"><a class="cover-read" href="{{home_path}}writing/" hreflang="{{lang}}">{{read_articles}} <span aria-hidden="true">↗</span></a>
+            <a class="cover-read" href="{{home_path}}gallery/">{{gallery_title}} <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
-      <small class="print-caption page-width">{{print_caption}}　/　© Denis Wen</small>
+      <div class="print-caption page-width"><span>© Denis Wen</span><span>{{print_caption}}</span></div>
       <a class="explore-scroll" href="#main"><span class="sr-only">{{explore_scroll}}</span><span aria-hidden="true">↓</span></a>
     </div>
     <main class="home-main" id="main" data-pagefind-body><span class="sr-only" data-pagefind-meta="title">Denis Wen · Lester</span>
@@ -73,6 +78,7 @@
         <div class="journal-columns">
           <article class="journal-lead" aria-labelledby="latest-title">
             <a class="journal-lead-link" href="{{home_path}}writing/{{latest_slug}}/" hreflang="{{lang}}">
+              <img class="lead-landscape" src="{{asset_prefix}}assets/hiking/img_1209.webp" alt="" width="1200" height="448" loading="lazy">
               <h3 class="latest-title" id="latest-title">{{latest_title}}</h3>
               <p class="latest-excerpt">{{latest_excerpt}}</p>
               <div class="journal-meta"><span>{{latest_label}}</span><time datetime="{{latest_date}}">{{latest_date}}</time><span>{{latest_read_time}}</span></div>

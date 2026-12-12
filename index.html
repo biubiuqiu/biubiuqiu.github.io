@@ -47,10 +47,10 @@
     <script src="./theme.js?v=8" defer></script>
     <script src="./liquid-nav.js?v=4" defer></script>
     <script src="/vendor/embla/embla-carousel.umd.js" defer></script>
-    <script src="/ui.js?v=4" defer></script>
+    <script src="/ui.js?v=5" defer></script>
     <script type="module" src="/photo-gallery.js?v=4"></script>
-    <link rel="stylesheet" href="/design.css?v=3">
-    <link rel="stylesheet" href="/ui-home.css?v=5">
+    <link rel="stylesheet" href="/design.css?v=4">
+    <link rel="stylesheet" href="/ui-home.css?v=6">
   </head>
   <body class="home-page" data-search-label="搜索" data-nav-label="导航">
     <a class="skip-link" href="#main">跳到正文</a>
@@ -91,12 +91,17 @@
       </header>
       <section class="hero page-width" aria-labelledby="intro-title">
         <div class="cover-copy">
-          <h1 id="intro-title"><span>保持好奇，</span> <span>持续探索。</span></h1>
+          <svg class="ridge" viewBox="0 0 186 40" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true">
+            <path d="M0 33h48l15-10 7 3 20-21 13 14 6-4 17 14 6-2 8 6h46M74 33 89 15l-2 10 6-3 6 11M102 20l10 11"/>
+            <circle cx="119" cy="8" r="4" fill="currentColor" stroke="none"/>
+          </svg>
+          <h1 id="intro-title"><span>保持好奇，</span><span>持续探索。</span></h1>
           <p class="intro">探索 AI Agent，也把时间留给山野、电影、游戏和 F1。</p>
-          <a class="cover-read" href="/writing/" hreflang="zh-CN">阅读文章 <span aria-hidden="true">↗</span></a>
+          <div class="cover-actions"><a class="cover-read" href="/writing/" hreflang="zh-CN">阅读文章 <span aria-hidden="true">↗</span></a>
+            <a class="cover-read" href="/gallery/">沿途所见 <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
-      <small class="print-caption page-width">晚霞与雪峰　/　© Denis Wen</small>
+      <div class="print-caption page-width"><span>© Denis Wen</span><span>晚霞与雪峰</span></div>
       <a class="explore-scroll" href="#main"><span class="sr-only">向下探索</span><span aria-hidden="true">↓</span></a>
     </div>
     <main class="home-main" id="main" data-pagefind-body><span class="sr-only" data-pagefind-meta="title">Denis Wen · Lester</span>
@@ -108,6 +113,7 @@
         <div class="journal-columns">
           <article class="journal-lead" aria-labelledby="latest-title">
             <a class="journal-lead-link" href="/writing/inside-an-agent-runtime/" hreflang="zh-CN">
+              <img class="lead-landscape" src="./assets/hiking/img_1209.webp" alt="" width="1200" height="448" loading="lazy">
               <h3 class="latest-title" id="latest-title"><span class="card-title-phrase">拆解一个 Agent Runtime：</span><wbr><span class="card-title-phrase">从三份报价到一封只发一次的邮件</span></h3>
               <p class="latest-excerpt">沿着一次报价比对与审批发件，拆开执行循环、模型接口、工具、沙盒和调度。</p>
               <div class="journal-meta"><span>最近在写</span><time datetime="2026-11-24">2026-11-24</time><span>约 15 分钟阅读</span></div>

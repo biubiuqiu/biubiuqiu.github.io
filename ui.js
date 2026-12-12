@@ -26,7 +26,6 @@
     let last;
     function update() {
       const fixed=scrollY>120;
-      if (!home.classList.contains('is-docked')) root.style.setProperty('--masthead-height',home.offsetHeight+'px');
       if(last!==fixed){home.classList.toggle('is-docked',fixed);dispatchEvent(new Event('navmaterialchange'));last=fixed;}
       const hashLinks=[...nav.querySelectorAll('a[href^="#"]')];
       const current=hashLinks.filter(a=>document.querySelector(a.hash)?.getBoundingClientRect().top<160).sort((a,b)=>document.querySelector(b.hash).getBoundingClientRect().top-document.querySelector(a.hash).getBoundingClientRect().top)[0];

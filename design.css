@@ -41,10 +41,8 @@ html:has(dialog[open]) { overflow:hidden; }
 @media (prefers-reduced-motion:reduce) { html {scroll-behavior:auto!important} *,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important} ::view-transition-old(root),::view-transition-new(root){animation:none!important} }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more) { .ui-dialog::backdrop {backdrop-filter:none} }
 @media (forced-colors:active) { .ui-tabs [aria-pressed="true"] {outline:2px solid Highlight} }
-/* Navigation keeps its layout slot while docking, so the hero never jumps. */
 .enhanced-nav .cover .site-header.is-docked { position:fixed; inset:12px 0 auto; margin:auto; max-width:min(940px,calc(100% - 24px)); padding:6px 10px 6px 18px; min-height:0; border:1px solid var(--glass-edge); background:var(--glass-tint); color:var(--ink); border-radius:var(--radius-pill); box-shadow:inset 0 1px 1px var(--glass-rim),var(--shadow-md); backdrop-filter:blur(var(--glass-blur)) saturate(145%); -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(145%); animation:nav-dock var(--duration-layout) var(--ease-out); }
 @keyframes nav-dock { from{transform:translateY(-8px);opacity:.5} to{transform:none;opacity:1} }
-.enhanced-nav .cover:has(.site-header.is-docked) { padding-top:var(--masthead-height,84px); }
 .enhanced-nav .site-header.is-docked .brand { color:var(--ink); text-shadow:none; font-size:20px; }
 .enhanced-nav .site-header.is-docked .header-controls { color:var(--ink); text-shadow:none; }
 .enhanced-nav .site-header.is-docked .liquid-nav { color:var(--ink); background:color-mix(in srgb,var(--surface-1) 65%,transparent); box-shadow:none; }
@@ -62,7 +60,6 @@ html:has(dialog[open]) { overflow:hidden; }
  .enhanced-nav .site-header .liquid-nav canvas,.enhanced-nav .site-header .liquid-lens {display:none}
  .enhanced-nav .site-header .liquid-nav .nav-github {display:flex}
  .enhanced-nav .cover .site-header.is-docked {padding:5px 8px 5px 14px}
- .enhanced-nav .cover:has(.site-header.is-docked) {padding-top:var(--masthead-height,64px)}
  .enhanced-nav .header-controls {gap:0}
  .enhanced-nav .header-controls .ui-icon {width:38px;flex-basis:38px}
  .enhanced-nav .header-controls .theme-switcher > summary {width:38px}
@@ -132,3 +129,40 @@ html:has(dialog[open]) { overflow:hidden; }
   .post-page .toc-content nav ol { border-left:1px solid var(--line); }
   .post-page .toc-content nav a[aria-current="location"] { background:transparent; font-weight:600; }
 }
+
+/* Publication openings share a centered title and a fine rule. */
+.archive-page .archive-masthead { grid-template-columns:minmax(0,1fr); justify-items:center; gap:18px; }
+.archive-page .archive-masthead h1,
+.album-page .album-heading h1 {
+  font:500 clamp(2.3rem,5.5vw,5.2rem)/1.22 var(--display);
+  letter-spacing:-.035em; text-align:center; text-wrap:balance;
+}
+.archive-page .archive-masthead h1::before,
+.post-page .post-hero-content .writing-eyebrow::after {
+  content:''; display:block; width:46px; height:1px; margin:0 auto 22px; background:currentColor;
+}
+.archive-page .archive-masthead .archive-filters { width:min(100%,620px); justify-items:stretch; }
+.archive-page .archive-masthead .archive-state { justify-content:center; }
+.archive-page .archive-masthead .archive-filter-tabs { justify-self:center; }
+.post-page .post-hero { min-height:clamp(410px,58svh,680px); padding-block:110px 54px; }
+.post-page .post-hero .post-hero-content { text-align:center; }
+.post-page .post-hero .writing-eyebrow::after { margin:16px auto 22px; }
+.post-page .post-hero .post-hero-shade { background:linear-gradient(#121828a8,#18172588 45%,#181725ac); }
+.post-page .post-hero .post-hero-content h1 { margin-inline:auto; font-size:clamp(1.75rem,3.7vw,3.75rem); letter-spacing:-.02em; line-height:1.27; }
+.post-page .post-hero-content :is(.post-tags,.article-meta,.writing-eyebrow) { justify-content:center; }
+.album-page main.page-width { padding-top:24px; }
+.album-page .album-heading {
+  display:grid; place-content:center; justify-items:center; gap:1rem;
+  min-height:clamp(280px,35vw,500px); padding:32px 14px; color:#fff;
+  background:linear-gradient(#19142542,#19142589),url("/assets/hiking/dsc00891.webp") center 50% / cover;
+}
+.album-page .album-heading :is(h1,p) { color:inherit; text-shadow:0 2px 14px #15101c77; }
+.album-page .album-index { margin-inline:auto; }
+.album-page .album-group { margin-top:38px; }
+.album-page .album-row figure img { border-radius:0; }
+@media(max-width:700px) {
+  .post-page .post-hero .post-hero-content h1 { font-size:clamp(1.42rem,6.7vw,2rem); }
+  .archive-page .archive-masthead { gap:12px; }
+  .archive-page .archive-masthead h1 { font-size:2.45rem; }
+}
+.archive-page .archive-filter-tabs,.album-page .album-index.ui-tabs { justify-content:center; }
