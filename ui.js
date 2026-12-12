@@ -64,7 +64,11 @@
       album.dispatchEvent(new Event('tabschange'));
       if(write){const url=new URL(location.href);url.hash=id==='all'?'':id;history.replaceState(history.state,'',url)}
     }
-    controls.forEach(el=>el.addEventListener('click',e=>{e.preventDefault();const id=el.dataset.group||el.hash.slice(1);if(document.startViewTransition&&!quiet.matches)document.startViewTransition(()=>choose(id,true));else choose(id,true);}));
+    controls.forEach(el=>el.addEventListener('click',event=>{
+      event.preventDefault();
+      if(el.getAttribute('aria-pressed')==='true') return;
+      choose(el.dataset.group||el.hash.slice(1),true);
+    }));
     setupTabs(album,controls);const read=()=>choose(groups.some(g=>'#'+g.id===location.hash)?location.hash.slice(1):'all',false);read();addEventListener('hashchange',read);
   }
 

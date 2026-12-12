@@ -166,3 +166,9 @@ html:has(dialog[open]) { overflow:hidden; }
   .archive-page .archive-masthead h1 { font-size:2.45rem; }
 }
 .archive-page .archive-filter-tabs,.album-page .album-index.ui-tabs { justify-content:center; }
+
+/* Reading has only a short arrival. Keep the body and TOC stationary. */
+@media (prefers-reduced-motion:no-preference) {
+  .post-page .post-hero-content { animation:article-arrive 420ms var(--ease-out) both; }
+  @keyframes article-arrive { from { opacity:0; transform:translateY(14px); } }
+}

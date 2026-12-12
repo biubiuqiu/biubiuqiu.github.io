@@ -200,7 +200,6 @@
 .has-motion .featured-photo figure,.has-motion .closing-print { overflow:clip; }
 .has-motion .flow-wire { transform-origin:left center; }
 .has-motion .race-number { transform-origin:left center; }
-.has-motion .cover .hero:focus-within,
 .has-motion .home-main :is(.journal-lead,.journal-rows li,.featured-photo,.carousel-shell,.film-card,.game-poster,.closing-print > div):focus-within {
   opacity:1!important; transform:none!important; clip-path:none!important;
 }

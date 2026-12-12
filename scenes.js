@@ -1,0 +1,134 @@
+// Each animation has a scroll position, not a running clock. Touch, keys,
+// anchor jumps and trackpads all use the same native document scroll.
+(() => {
+  if (!Element.prototype.animate || !window.IntersectionObserver) return;
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 800px)');
+  const tall = matchMedia('(min-height: 640px)');
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const scenes = new Map();
+  const active = new Set();
+  const opening = document.querySelector('.opening');
+  const cover = opening?.querySelector('.cover');
+
+  let frame = 0;
+
+  function render() {
+    frame = 0;
+    // Read stable, unanimated boxes before writing any animation times.
+    const height = innerHeight;
+    const updates = [];
+    for (const el of active) {
+      const {top} = el.getBoundingClientRect();
+      // Mobile browser chrome can change innerHeight mid-swipe. Tie the
+      // opening to the actual sticky travel, which uses stable viewport units.
+      const span = el === opening && tall.matches
+        ? Math.max(1, opening.offsetHeight - cover.offsetHeight)
+        : height;
+      for (const cue of scenes.get(el)) {
+        const progress = clamp((cue.start - top / span) / (cue.start - cue.end));
+        if (progress !== cue.progress) updates.push([cue, progress]);
+      }
+    }
+    for (const [cue, progress] of updates) {
+      cue.animation.currentTime = progress * 1000;
+      cue.progress = progress;
+    }
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) active.add(entry.target);
+      else active.delete(entry.target);
+    }
+    schedule();
+  }, {rootMargin:'240px 0px'});
+
+  function cue(anchor, target, start, end, frames, easing='cubic-bezier(.22,.65,.34,1)') {
+    if (!anchor || !target) return;
+    const animation = target.animate(frames, {duration:1000, fill:'both', easing});
+    animation.pause();
+    if (!scenes.has(anchor)) {
+      scenes.set(anchor, []);
+      observer.observe(anchor);
+      active.add(anchor);
+    }
+    scenes.get(anchor).push({animation, start, end});
+  }
+
+  function build() {
+    observer.disconnect();
+    active.clear();
+    for (const cues of scenes.values()) for (const {animation} of cues) animation.cancel();
+    scenes.clear();
+    root.classList.toggle('has-motion', !reduced.matches);
+    if (reduced.matches) return;
+
+    const find = selector => document.querySelector(selector);
+    const mobile = compact.matches;
+    const rise = mobile ? 32 : 64;
+    const rest = {opacity:1, transform:'none'};
+    const lift = (y=rise) => [{opacity:0, transform:'translateY('+y+'px)'}, rest];
+
+    const options = {cue, mobile, tall:tall.matches, find, lift, rest, rise, opening};
+    if (opening) window.homeScenes?.(options);
+    else if (find('.album-page')) albumScenes(options);
+    else if (find('.archive-page')) archiveScenes(options);
+    render();
+  }
+
+  [compact,tall,reduced].forEach(query => query.addEventListener('change', build));
+  addEventListener('scroll', schedule, {passive:true});
+  addEventListener('resize', schedule);
+  addEventListener('pageshow', schedule);
+  // Filters change geometry without necessarily scrolling the document.
+  for (const group of document.querySelectorAll('.album-index,.archive-filter-tabs')) {
+    group.addEventListener('tabschange', schedule);
+  }
+  document.addEventListener('DOMContentLoaded', build, {once:true});
+
+  function albumScenes({cue, find, lift, mobile}) {
+    const cover = find('.album-heading');
+    cue(cover, find('.album-scenery'), 0, -.7, [
+      {transform:'scale(1.04)'}, {transform:'translateY(9%) scale(1.31)'}
+    ], 'linear');
+    for (const group of document.querySelectorAll('.album-group')) {
+      cue(group, group.querySelector('h2'), .98, .66, lift(35));
+      group.querySelectorAll('figure').forEach((frame, i) => {
+        const offset = mobile ? 0 : (i % 2) * .08;
+        const crop = i % 2 ? '0% 0% 0% 42%' : '0% 42% 0% 0%';
+        cue(frame, frame.querySelector('a'), 1-offset, .5-offset, [
+          {clipPath:'inset('+crop+')'}, {clipPath:'inset(0% 0% 0% 0%)'}
+        ]);
+        cue(frame, frame.querySelector('img'), 1-offset, .24, [
+          {transform:'scale(1.19)'}, {transform:'none'}
+        ]);
+        cue(frame, frame.querySelector('figcaption'), 1, .55, lift(24));
+      });
+    }
+  }
+
+  function archiveScenes({cue, find, rest, mobile}) {
+    const mast = find('.archive-masthead');
+    cue(mast, mast.querySelector('h1'), .05, -.28, [
+      rest, {opacity:.12,transform:'translateY(28px) scale(.86)'}
+    ], 'linear');
+    document.querySelectorAll('.archive-card').forEach((row,i) => {
+      // Keep the list anchors, filters and hit targets in document flow.
+      const direction = i%2 ? 1 : -1;
+      const dx = direction * (mobile ? 24 : 84);
+      cue(row, row.querySelector('.archive-summary,.archive-entry'), 1, .63, [
+        {transform:'translateX('+dx+'px)', opacity:.15}, rest
+      ]);
+      cue(row, row.querySelector('.archive-thumb'), 1, .55, [
+        {clipPath:'inset(0 0 0 85% round 16px)'}, {clipPath:'inset(0 0 0 0% round 4px)'}
+      ]);
+      cue(row, row.querySelector('img'), 1, .35, [
+        {transform:'scale(1.22)'}, {transform:'none'}
+      ]);
+    });
+  }
+})();

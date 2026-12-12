@@ -168,7 +168,26 @@
     const categoryField=form.elements.category;
     const categoryTabs=document.createElement('div');categoryTabs.className='ui-tabs archive-filter-tabs';
     categoryTabs.setAttribute('role','group');categoryTabs.setAttribute('aria-label',categoryField.getAttribute('aria-labelledby')?document.getElementById(categoryField.getAttribute('aria-labelledby')).textContent:'Category');
-    const categoryButtons=[...categoryField.options].map(opt=>{const b=document.createElement('button');b.type='button';b.textContent=opt.textContent;b.dataset.category=opt.value;b.setAttribute('aria-pressed','false');categoryTabs.append(b);b.addEventListener('click',()=>{categoryField.value=opt.value;const change=()=>applyFilters(true);if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(change);else change()});return b});
+    let reveal;
+    const categoryButtons = [...categoryField.options].map(opt => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = opt.textContent;
+      button.dataset.category = opt.value;
+      categoryTabs.append(button);
+      button.addEventListener('click', () => {
+        if (categoryField.value === opt.value) return;
+        categoryField.value = opt.value;
+        applyFilters(true);
+        // Never hold the filter update behind a full-page snapshot.
+        reveal?.cancel();
+        if (grid.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          reveal = grid.animate([{opacity:.45, translate:'0 12px'}, {opacity:1, translate:'0 0'}],
+            {duration:290, easing:'cubic-bezier(.22,.65,.34,1)'});
+        }
+      });
+      return button;
+    });
     form.prepend(categoryTabs);
     window.addEventListener('DOMContentLoaded',()=>window.SiteTabs?.setup(categoryTabs,categoryButtons),{once:true});
     function applyFilters(writeUrl) {
