@@ -69,6 +69,32 @@
     setupTabs(album,controls);const read=()=>choose(groups.some(g=>'#'+g.id===location.hash)?location.hash.slice(1):'all',false);read();addEventListener('hashchange',read);
   }
 
+  // One step per horizontal swipe, including its momentum tail.
+  function horizontalSwipe(step) {
+    let last = -Infinity, distance = 0, moved = false;
+    return event => {
+      if (event.ctrlKey || event.metaKey) return false;
+      const x = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+      if (!x || (!event.shiftKey && Math.abs(x) <= Math.abs(event.deltaY))) return false;
+      event.preventDefault();
+      const delta = x * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerWidth : 1);
+      if (event.timeStamp - last > 150 || (distance * delta < 0 && Math.abs(delta) >= 5)) {
+        distance = 0;
+        moved = false;
+      }
+      last = event.timeStamp;
+      if (!moved) {
+        distance += delta;
+        if (Math.abs(distance) >= 30) {
+          moved = true;
+          step(Math.sign(distance));
+        }
+      }
+      return true;
+    };
+  }
+  window.galleryHorizontalSwipe = horizontalSwipe;
+
   document.querySelectorAll('[data-carousel]').forEach(track=>{
     const shell=document.createElement('div');shell.className='carousel-shell';
     const toolbar=document.createElement('div');toolbar.className='carousel-toolbar';
@@ -80,6 +106,12 @@
     function fallback(dir){track.scrollBy({left:dir*track.clientWidth*.75,behavior:quiet.matches?'instant':'smooth'})}
     let api=null;
     if(window.EmblaCarousel){viewport.classList.add('is-embla');api=window.EmblaCarousel(viewport,{align:'start',dragFree:true,containScroll:'trimSnaps',duration:quiet.matches?0:26});const sync=()=>{prev.disabled=!api.canScrollPrev();next.disabled=!api.canScrollNext()};api.on('select',sync).on('reInit',sync);sync();}
+    if (api) {
+      viewport.addEventListener('wheel', horizontalSwipe(dir => {
+        if (dir > 0) api.scrollNext();
+        else api.scrollPrev();
+      }), {passive:false});
+    }
     prev.addEventListener('click',()=>api?api.scrollPrev():fallback(-1));next.addEventListener('click',()=>api?api.scrollNext():fallback(1));
     viewport.addEventListener('keydown',e=>{if(e.target!==viewport)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();(e.key==='ArrowLeft'?prev:next).click()}});
   });

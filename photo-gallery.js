@@ -34,6 +34,12 @@ document.addEventListener('click',async event=>{
   });
   const low=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pswp=new module.default({dataSource:data,index:Math.max(0,group.indexOf(link)),wheelToZoom:true,bgOpacity:.97,showAnimationDuration:low?0:330,hideAnimationDuration:low?0:300,returnFocus:true,closeTitle:labels.close,zoomTitle:labels.zoom,arrowPrevTitle:labels.prev,arrowNextTitle:labels.next,errorMsg:labels.error,padding:{top:58,bottom:90,left:18,right:18}});
+  if (group.length > 1 && window.galleryHorizontalSwipe) {
+    const swipe = window.galleryHorizontalSwipe(dir => dir > 0 ? pswp.next() : pswp.prev());
+    pswp.on('wheel', event => {
+      if (swipe(event.originalEvent)) event.preventDefault();
+    });
+  }
   pswp.addFilter('thumbEl',(_,item)=>item.element.querySelector('img'));
   pswp.on('uiRegister',()=>{
    pswp.ui.registerElement({name:'original-link',order:7,isButton:false,appendTo:'bar',onInit:(el,pswp)=>{const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.textContent=labels.original;a.className='pswp__original-link';el.append(a);const sync=()=>a.href=pswp.currSlide.data.src;pswp.on('change',sync);if(pswp.currSlide)sync()}});
