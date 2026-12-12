@@ -1,5 +1,7 @@
 {
   "zh-CN": {
+    "print_caption": "晚霞与雪峰",
+    "closing_line": "在代码与山野之间，保持好奇。",
     "agent_p1": "我喜欢体验新的 Agent 产品，也喜欢拆开看它们如何工作。",
     "agent_p2": "从对话方式、工具使用，到上下文、记忆和执行环境，我关心这些设计最终会怎样影响使用体验：Agent 能理解多少背景？任务中断后能否继续？人应该在什么时候参与判断？",
     "agent_p3": "我会不断追问：一个新功能解决了什么问题，又让哪些原本困难的事情变得容易了？喜欢动手尝试，也喜欢在尝试中慢慢形成自己的判断。",
@@ -122,6 +124,8 @@
     "architecture_link": "查看架构文档"
   },
   "en": {
+    "print_caption": "Peaks at dusk",
+    "closing_line": "Between code and mountains, stay curious.",
     "agent_p1": "I enjoy trying new agent products and looking closely at how they work.",
     "agent_p2": "From conversation and tools to context, memory, and execution environments, I care about how design choices affect the experience. How much background can an agent understand? Can interrupted work resume? When should a person step in?",
     "agent_p3": "I keep asking what problem a new feature solves, and what it makes easier. I enjoy trying things myself and gradually forming my own judgement.",
@@ -244,6 +248,8 @@
     "architecture_link": "Architecture documentation"
   },
   "ja": {
+    "print_caption": "夕映えの雪峰",
+    "closing_line": "コードと山々のあいだで、好奇心を忘れずに。",
     "agent_p1": "新しいエージェント製品を試し、その仕組みを掘り下げるのが好きです。",
     "agent_p2": "対話やツールから、コンテキスト、メモリ、実行環境まで。設計の違いが使い心地にどう影響するかに関心があります。どれだけ背景を理解できるか。中断した仕事を再開できるか。人はいつ判断に加わるべきか。",
     "agent_p3": "新機能は何を解決し、どんな難しいことを簡単にするのか。自分で試しながら、少しずつ自分なりの判断を持つことを大切にしています。",

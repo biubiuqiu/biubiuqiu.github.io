@@ -27,3 +27,105 @@
   .home-page .f1-figure { flex-basis:88%; }
   .home-page .games { margin-top:40px; }
 }
+
+/* Cover and photographic colophon */
+.home-page .cover { min-height:max(40rem,100svh); }
+.home-page .cover .hero h1 { font-size:clamp(3.1rem,6.8vw,7.4rem); letter-spacing:-.035em; line-height:1.13; }
+.home-page:lang(en) .cover .hero h1 { font-size:clamp(2.3rem,5.6vw,5.2rem); }
+.home-page:lang(ja) .cover .hero h1 { font-size:clamp(2rem,5.5vw,5rem); }
+.home-page .cover .intro { max-width:44ch; text-wrap:balance; }
+.home-page .cover .cover-read {
+  display:inline-flex; align-items:center; gap:1.6rem; padding:0; border:0;
+  border-bottom:1px solid #fff9; border-radius:0; color:inherit; background:none;
+  font-weight:500; text-shadow:0 1px 6px #25182a;
+}
+.cover-read span { transition:transform .2s var(--ease-out); }
+.cover-read:hover span { transform:translate(3px,-3px); }
+.print-caption { position:absolute; bottom:34px; left:0; right:0; margin:auto; color:#fffaf6de; z-index:1; font-size:11px; letter-spacing:.09em; pointer-events:none; }
+.enhanced-nav .cover .site-header.is-docked { max-width:min(880px,calc(100% - 24px)); box-shadow:0 5px 20px #2119241a; }
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:scroll()) {
+    .home-page .cover .hero { animation:leave-cover linear both; animation-timeline:scroll(root); animation-range:0 68svh; }
+    @keyframes leave-cover { to {opacity:0; transform:translateY(-36px)} }
+    .home-page .cover .hero:focus-within { animation:none; }
+  }
+}
+.journal-index .journal-rows { counter-reset:story; }
+.journal-index .journal-rows li { counter-increment:story; position:relative; padding-left:2.6rem; }
+.journal-index .journal-rows li::before { content:counter(story,decimal-leading-zero); position:absolute; left:0; top:1.45rem; font:12px ui-monospace,monospace; color:var(--accent); }
+.journal-index .journal-rows li:first-child::before { top:.4rem; }
+.project-label,.race-series,.leisure h3 small { font:500 .72rem/1.6 var(--sans); text-transform:uppercase; letter-spacing:.15em; }
+.project-label { color:#e8c599; display:block; margin-bottom:1rem; }
+.home-page .project-showcase { --project-ground:#302936; --project-signal:#f5c2ca; }
+.project-grid .runtime-card { background:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px),#26222c; background-size:36px 36px; border-radius:3px; }
+.runtime-flow :is(.runtime-core,span) { background:#312b38; }
+.runtime-flow .runtime-core { background:#f2c6c8; color:#302936; }
+.project-features > div { transition:background .18s ease; }
+.project-features > div:hover { background:#ffffff09; }
+.home-page .leisure h3 { display:flex; gap:18px; align-items:baseline; font:500 clamp(1.8rem,3vw,3rem)/1.3 var(--display); }
+.leisure h3 small { color:var(--muted); }
+.home-page .film-card { display:flex; flex-direction:column; }
+.home-page .film-card .ui-button { align-self:start; margin-top:auto; padding:0; background:none; border:none; border-radius:0; color:var(--accent); }
+.film-card .ui-button::after { content:'↗'; }
+.home-page .film-card h4 { font-family:var(--display); font-size:1.12rem; }
+.home-page .games { border-top:1px solid var(--line); padding-top:48px; }
+.home-page .game-poster { flex-basis:clamp(188px,22vw,278px); }
+.home-page .game-poster span { font-size:1rem; color:var(--ink); margin-top:14px; font-weight:600; }
+.home-page .game-poster img { border-radius:10px; }
+.home-page .game-posters { gap:22px; }
+.home-page .carousel-toolbar { gap:6px; }
+.home-page .carousel-toolbar button { font-size:22px; background:transparent; }
+@media(hover:hover) and (pointer:fine) {
+  .home-page :is(.photo-link,.film-poster,.f1 .media-photo) { cursor:zoom-in; }
+  .home-page .carousel-toolbar button:enabled:hover { background:var(--ink); color:var(--paper); }
+}
+
+/* Race spread. Keep the complete photos and their credits in view. */
+.home-page .home-pages { padding-bottom:0; }
+.home-page .journal-notes .f1 {
+  --track:#10192b; --ink:#f8f9ff; --muted:#c0cce2; --border:#69758e;
+  background:var(--track); box-shadow:0 0 0 100vmax var(--track);
+  clip-path:inset(0 -100vmax); color:var(--ink); border:0; padding-block:clamp(36px,4vw,68px);
+}
+.race-head { display:flex; align-items:center; gap:clamp(16px,3vw,46px); margin-bottom:24px; }
+.race-number { font:italic 900 clamp(5rem,10vw,11rem)/.9 Arial,sans-serif; letter-spacing:-.09em; color:#88afff; padding-right:.12em; }
+.race-series { color:#bdd2ff; }
+.home-page #f1-title { font:italic 750 clamp(2rem,5.1vw,6rem)/1.05 var(--sans); color:inherit; letter-spacing:-.05em; margin:8px 0 0; }
+.home-page .f1 .carousel-toolbar { border-top:1px solid #47536a; padding-top:12px; }
+.f1 .carousel-toolbar::before { content:'RB22'; margin-right:auto; align-self:center; letter-spacing:.18em; font:600 13px ui-monospace,monospace; }
+.home-page .f1-figure { flex-basis:clamp(56%,95svh,72%); }
+.home-page .f1 .f1-figure figcaption { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; color:var(--ink); font-size:1rem; margin-block:14px 24px; }
+.f1 .f1-figure figcaption span { display:none; }
+.home-page .f1 figcaption a { font-size:.72rem; color:var(--muted); margin-left:auto; }
+.home-page .f1 > p { color:var(--muted); }
+.home-page .f1 > p strong { color:var(--ink); }
+.closing-print { position:relative; isolation:isolate; display:flex; align-items:end; min-height:clamp(360px,52vw,760px); padding-block:clamp(40px,6vw,90px); color:#fffaf6; background:#302936; }
+.closing-print img,.closing-print::before { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 69%; z-index:-2; }
+.closing-print::before { content:''; z-index:-1; background:linear-gradient(transparent 35%,#131525d9); }
+.closing-print p { font:500 clamp(1.6rem,3.5vw,3.8rem)/1.4 var(--display); text-wrap:balance; }
+.closing-print a { display:inline-flex; align-items:center; min-height:44px; margin-top:12px; color:inherit; border-bottom:1px solid #fff9; }
+@media(max-width:700px) {
+  .home-page .cover { min-height:max(36rem,100svh); }
+  .home-page .cover .hero { padding-bottom:94px; }
+  .home-page .cover .hero h1 { font-size:12vw; }
+  .home-page:lang(en) .cover .hero h1 { font-size:10vw; }
+  .home-page:lang(ja) .cover .hero h1 { font-size:9.2vw; }
+  .print-caption { font-size:10px; }
+  .home-page .f1-figure { flex-basis:91%; }
+  .race-series { font-size:.63rem; letter-spacing:.06em; }
+  .home-page #f1-title { font-size:7vw; }
+  .race-number { font-size:18vw; }
+  .home-page .f1 figcaption a { margin-left:0; }
+  .home-page .f1 .f1-figure figcaption { flex-direction:column; font-size:.87rem; }
+}
+.home-page .game-notes > div { padding-top:14px; border-top:1px solid var(--line); }
+.home-page .game-notes dt { font-size:1rem; }
+.home-page .game-notes dd { font-size:.9rem; line-height:1.75; }
+@media(max-width:800px) {
+  .journal-index .journal-rows li:first-child::before { top:1.45rem; }
+  .closing-print:lang(zh) p { max-width:9em; text-wrap:wrap; }
+  .closing-print { min-height:440px; }
+  .closing-print::before { background:linear-gradient(transparent 20%,#131525e8); }
+  .home-page .cover .cover-photo { object-position:76% 82%; }
+  .home-page .cover::after { background:linear-gradient(0deg,#211924ec,#241b2a77 35%,transparent 68%),linear-gradient(90deg,#21192466,transparent 80%); }
+}
