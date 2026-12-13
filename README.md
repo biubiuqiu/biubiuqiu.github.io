@@ -38,9 +38,9 @@ python3 -m http.server 8000 --directory dist
 - 徒步照片与图注见 [photos.json](src/photos.json)，图库分组见 [albums.json](src/albums.json)。保持原图和尺寸清单同步。兴趣素材的来源见 [SOURCES.md](assets/interests/SOURCES.md)。
 - 本地托管 [PhotoSwipe、Embla 和 Pagefind 的许可及相关文件](vendor/) 与 [Phosphor 图标](assets/icons/)。站点支持浅色、深色和跟随系统，偏好保存在浏览器中。
 
-## 发布
+## 正式发布 · Cloudflare Pages
 
-Cloudflare Pages 项目 `denis-wen-blog` 连接 GitHub，推送到 `main` 自动发布到 <https://deniswen.com/>。构建输出为 `dist/`，无需手动上传。构建命令如下。
+**正式站 <https://deniswen.com/> 由 Cloudflare Pages 托管。** 项目 `denis-wen-blog` 通过 GitHub 集成监听 `biubiuqiu/biubiuqiu.github.io`。推送或合并到 `main` 后，Cloudflare 在仓库根目录自动构建并发布 `dist/`。其他分支仅生成预览部署。
 
 ```sh
 python3 -m pip install -r requirements.txt && npm ci && npm run build && python3 scripts/build_pages.py
@@ -48,4 +48,8 @@ python3 -m pip install -r requirements.txt && npm ci && npm run build && python3
 
 `SITE_BASE_URL` 默认为 `https://deniswen.com/`，用于 canonical、hreflang、Open Graph、站点地图和订阅链接。[build_pages.py](scripts/build_pages.py) 只打包公开资源，包括查看器读取的 `src/photo-dimensions.json`。
 
-[GitHub Pages](https://biubiuqiu.github.io/) 保留从 `main` 的根目录发布的方式，`.nojekyll` 跳过 Jekyll。提交源文件时一并提交对应的生成页面和内容更新后的索引。
+发布后在 Cloudflare 的 Workers & Pages → `denis-wen-blog` → Deployments 中确认 Production 对应的提交 SHA 和部署状态，再打开正式域名检查页面。
+
+### 旧地址兼容
+
+[GitHub Pages](https://biubiuqiu.github.io/) 独立从 `main` 根目录发布，`.nojekyll` 跳过 Jekyll。为保持旧地址可用，提交源文件时一并提交对应的生成页面和内容更新后的索引。正式站不依赖 GitHub Pages 的构建结果。

@@ -2,6 +2,19 @@
 
 适用于整个仓库。这里是 Python 生成的三语静态站，浏览器直接加载原生 ES Modules。先阅读相关页面的模板、入口和样式，再做局部修改。目录、构建或发布方式有变化时，手动更新本文件与 [README](README.md)。
 
+## 正式发布走 Cloudflare Pages
+
+**[deniswen.com](https://deniswen.com/) 由 Cloudflare Pages 项目 `denis-wen-blog` 托管。** GitHub 仓库 `biubiuqiu/biubiuqiu.github.io` 是源码仓库。推送或合并到 `main` 后，Cloudflare 通过 GitHub 集成自动拉取该提交，在仓库根目录执行以下命令。
+
+```sh
+python3 -m pip install -r requirements.txt && npm ci && npm run build && python3 scripts/build_pages.py
+```
+
+- **生产环境**使用 `SITE_BASE_URL=https://deniswen.com/`。Cloudflare 只发布 `dist/` 中的文件。新增公开资源时确认 [打包脚本](scripts/build_pages.py) 会将其复制到 `dist/`。
+- **预览环境**由其他分支的推送触发。预览地址可用不代表正式域名已更新。
+- **上线验收**在 Cloudflare 的 Workers & Pages → `denis-wen-blog` → Deployments 中核对 Production 部署的提交 SHA 和成功状态，再访问正式域名验证改动。若 GitHub 提交成功但站点未更新，先看该次 Cloudflare 构建日志。
+- **GitHub Pages** 仅保留 [旧站地址](https://biubiuqiu.github.io/)。它的发布状态不影响 `deniswen.com`。正常发布无需手动上传 `dist/`、运行 Wrangler 或另配 GitHub Actions。
+
 ## 从哪里改
 
 | 需求 | 模板和数据 | 前端入口或实现 |
@@ -22,7 +35,7 @@
 
 - 中文、英文、日文分别从 `/`、`/en/`、`/ja/` 进入。文章使用同一 slug，在 `src/posts/`、`src/posts/en/`、`src/posts/ja/` 写对应 HTML。中文元数据在 `src/posts.json`，另两种语言各有 `metadata.json`。
 - Demo 中文源文件放在 `static/demos/`，翻译维护在 `src/demo-messages.json`。构建会生成 `static/demos/en/` 和 `static/demos/ja/`，不要直接改译本。
-- 修改源文件后重新生成页面。根目录及语言目录下的发布 HTML、Atom、站点地图和 `pagefind/` 由构建生成。GitHub Pages 从仓库根目录发布，需一起提交与改动相关的生成物。不要手改生成物或提交 `dist/`、`node_modules/`。
+- 修改源文件后重新生成页面。Cloudflare 会自行构建正式站。为兼容从仓库根目录发布的旧站，仍需提交有变化的 HTML、Atom、站点地图和 `pagefind/`。不要手改生成物或提交 `dist/`、`node_modules/`。
 
 ## 验证与交付
 
