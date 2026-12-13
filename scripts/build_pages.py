@@ -4,7 +4,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-PUBLIC_DIRS = ("assets", "en", "ja", "gallery", "writing", "pagefind", "vendor")
+PUBLIC_DIRS = ("static", "assets", "en", "ja", "gallery", "writing", "pagefind", "vendor")
 PUBLIC_FILES = ("index.html", "atom.xml", "sitemap.xml", "favicon.svg", "favicon.ico")
 
 
@@ -16,9 +16,6 @@ def package():
         shutil.copytree(ROOT / directory, DIST / directory)
     for name in PUBLIC_FILES:
         shutil.copy2(ROOT / name, DIST / name)
-    for pattern in ("*.css", "*.js"):
-        for asset in ROOT.glob(pattern):
-            shutil.copy2(asset, DIST / asset.name)
 
     # PhotoSwipe loads the image dimensions lazily from this public JSON file.
     (DIST / "src").mkdir()

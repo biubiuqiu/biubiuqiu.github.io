@@ -1,0 +1,48 @@
+<div class="opening">
+  <div class="cover">
+    <div class="cover-frame">
+      <img class="cover-photo" src="{{asset_prefix}}assets/hiking/originals/IMG_1909.jpeg" alt="{{cover_alt}}" width="1536" height="1152" fetchpriority="high">
+      <figure class="night-scene">
+        <img class="night-sky" src="/assets/hiking/reading/IMG_1867.webp" fetchpriority="low" decoding="async" alt="">
+        <figcaption>
+          <span class="night-label"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg>{{gallery_title}}</span>
+          <strong>{{night_title}}</strong>
+          <span class="night-caption">{{night_caption}}</span>
+        </figcaption>
+      </figure>
+    </div>
+    <header class="site-header page-width">
+      <a class="brand" href="./" aria-label="{{home_label}}">Denis Wen</a>
+      <nav class="liquid-nav" aria-label="{{navigation_label}}">
+        <canvas class="liquid-optics" aria-hidden="true"></canvas>
+        <span class="liquid-lens" aria-hidden="true"><canvas></canvas></span>
+        <a href="{{home_path}}writing/" hreflang="{{lang}}">{{writing_nav}}</a>
+        <a href="#projects">Lester</a>
+        <a href="#hiking">{{nav_hiking}}</a>
+        <a href="#interests">{{nav_interests}}</a>
+        <a href="{{album_path}}">{{album_nav}}</a>
+        <a class="nav-github" href="https://github.com/biubiuqiu" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <div class="header-controls">
+{{locale_menu}}
+{{theme_menu}}
+        <button type="button" class="search-toggle ui-icon" aria-label="{{global_search}}" title="{{global_search}} (⌘K)" hidden><span class="search-icon" aria-hidden="true"></span></button>
+        <button type="button" class="nav-toggle ui-icon" aria-label="{{global_nav}}" aria-expanded="false" hidden><span aria-hidden="true">☰</span></button>
+      </div>
+    </header>
+    <section class="hero page-width" aria-labelledby="intro-title">
+      <div class="cover-copy">
+        <svg class="ridge" viewBox="0 0 186 40" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true">
+          <path d="M0 33h48l15-10 7 3 20-21 13 14 6-4 17 14 6-2 8 6h46M74 33 89 15l-2 10 6-3 6 11M102 20l10 11"/>
+          <circle cx="119" cy="8" r="4" fill="currentColor" stroke="none"/>
+        </svg>
+        <h1 id="intro-title"><span>{{hero_first}}</span><span>{{hero_second}}</span></h1>
+        <p class="intro">{{intro_line_2}}</p>
+        <div class="cover-actions"><a class="cover-read" href="{{home_path}}writing/" hreflang="{{lang}}">{{read_articles}} <span aria-hidden="true">↗</span></a>
+          <a class="cover-read" href="{{home_path}}gallery/">{{gallery_title}} <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+    <div class="print-caption page-width"><span>© Denis Wen</span><span>{{print_caption}}</span></div>
+    <a class="explore-scroll" href="#main"><span class="sr-only">{{explore_scroll}}</span><span aria-hidden="true">↓</span></a>
+  </div>
+</div>

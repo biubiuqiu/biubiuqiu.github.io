@@ -1,0 +1,36 @@
+.archive-page .archive-grid {
+  overflow-x: clip;
+}
+.has-motion [data-reveal]:focus-within,
+.has-motion a:focus-visible [data-reveal],
+.has-motion
+  :is(.archive-card, .album-row figure, .project-inner, .carousel-viewport):focus-within
+  :is(.archive-summary, .archive-thumb, .photo-link, .archive-entry, .film-card, .game-poster),
+.has-motion :is(.carousel-viewport, .project-inner):focus-within {
+  clip-path: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes scene-line {
+    from {
+      clip-path: inset(100% 0 0);
+      transform: translateY(32px);
+      opacity: 0.2;
+    }
+    to {
+      clip-path: inset(-30%);
+    }
+  }
+  .home-page #intro-title span,
+  .album-heading h1,
+  .archive-masthead h1 {
+    animation: scene-line 0.72s var(--ease-out) both;
+  }
+  .home-page .cover .intro,
+  .home-page .cover-actions,
+  .album-heading p {
+    animation: scene-line 0.65s 0.24s var(--ease-out) both;
+  }
+}

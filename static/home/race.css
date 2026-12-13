@@ -1,0 +1,232 @@
+.home-page .f1-figure {
+  flex: 0 0 65%;
+  min-width: 0;
+  margin: 0;
+}
+.home-page .f1-gallery img {
+  aspect-ratio: 3/2;
+  object-fit: cover;
+}
+.home-page .journal-notes .f1 {
+  --track: #10192b;
+  --ink: #f8f9ff;
+  --muted: #c0cce2;
+  --border: #69758e;
+  background: var(--track);
+  box-shadow: 0 0 0 100vmax var(--track);
+  clip-path: inset(0 -100vmax);
+  color: var(--ink);
+  border: 0;
+  padding-block: clamp(36px, 4vw, 68px);
+}
+.race-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 46px);
+  margin-bottom: 24px;
+}
+.race-number {
+  font:
+    italic 900 clamp(5rem, 10vw, 11rem) / 0.9 Arial,
+    sans-serif;
+  letter-spacing: -0.09em;
+  color: #88afff;
+  padding-right: 0.12em;
+}
+.race-series {
+  color: #bdd2ff;
+}
+.home-page #f1-title {
+  font: italic 750 clamp(2rem, 5.1vw, 6rem) / 1.05 var(--sans);
+  color: inherit;
+  letter-spacing: -0.05em;
+  margin: 8px 0 0;
+}
+.home-page .f1 .carousel-toolbar {
+  border-top: 1px solid #47536a;
+  padding-top: 12px;
+}
+.f1 .carousel-toolbar::before {
+  content: 'RB22';
+  margin-right: auto;
+  align-self: center;
+  letter-spacing: 0.18em;
+  font:
+    600 13px ui-monospace,
+    monospace;
+}
+.home-page .f1-figure {
+  flex-basis: clamp(56%, 95svh, 72%);
+}
+.home-page .f1 .f1-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 1rem;
+  margin-block: 14px 24px;
+}
+.f1 .f1-figure figcaption span {
+  display: none;
+}
+.home-page .f1 figcaption a {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-left: auto;
+}
+.home-page .f1 > p {
+  color: var(--muted);
+}
+.home-page .f1 > p strong {
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  .home-page .f1-figure {
+    flex-basis: 91%;
+  }
+  .race-series {
+    font-size: 0.63rem;
+    letter-spacing: 0.06em;
+  }
+  .home-page #f1-title {
+    font-size: 7vw;
+  }
+  .race-number {
+    font-size: 18vw;
+  }
+  .home-page .f1 figcaption a {
+    margin-left: 0;
+  }
+  .home-page .f1 .f1-figure figcaption {
+    flex-direction: column;
+    font-size: 0.87rem;
+  }
+}
+.has-motion .race-number {
+  transform-origin: left center;
+}
+
+/* The poster holds briefly while the circuit changes. The photo rail
+   below remains independently scrollable, with uncropped originals. */
+.home-page .race-head {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  margin: 0;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  min-height: clamp(360px, min(68svh, 49vw), 748px);
+  padding: 3% 2.5%;
+  gap: clamp(24px, 3vw, 50px);
+  background: #0a101e;
+}
+.race-art {
+  position: absolute;
+  inset: 0 0 0 34%;
+  z-index: -1;
+  overflow: clip;
+  clip-path: polygon(19% 0, 100% 0, 100% 100%, 0 100%);
+}
+.race-art img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.race-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, #0a101ebf, transparent 31%);
+}
+.race-head::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 34%;
+  z-index: 0;
+  background: #f33945;
+  clip-path: polygon(19% 0, 19.7% 0, 0.7% 100%, 0 100%);
+}
+.race-driver {
+  position: relative;
+}
+.race-driver .race-series {
+  display: block;
+}
+.home-page .race-head #f1-title {
+  font-size: min(5.05vw, 82px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+#f1-title span {
+  display: block;
+}
+.race-head .race-number {
+  font-size: min(10vw, 166px);
+}
+@media (max-width: 800px) {
+  .home-page .race-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: start;
+    min-height: 0;
+    padding: 0 4% 24px;
+    flex-wrap: wrap;
+    gap: 0;
+    row-gap: 22px;
+  }
+  .race-art {
+    position: relative;
+    inset: auto;
+    flex: 0 0 109%;
+    margin-inline: -4.5%;
+    height: min(64vw, 42svh);
+    clip-path: polygon(0 7%, 100% 0, 100% 100%, 0 100%);
+  }
+  .race-art::after {
+    background: #f33945;
+    clip-path: polygon(0 6%, 100% 0, 100% 1.4%, 0 8.4%);
+  }
+  .race-head::before {
+    content: none;
+  }
+  .race-head .race-number {
+    font-size: 19vw;
+    margin-right: 4vw;
+  }
+  .home-page .race-head #f1-title {
+    font-size: 8.4vw;
+  }
+  .race-driver .race-series {
+    font-size: clamp(8px, 2.3vw, 13px);
+    letter-spacing: 0.07em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .has-motion .f1-figure img {
+    transform: scale(var(--race-zoom, 1));
+    transition: transform 0.12s linear;
+  }
+  @media (min-height: 550px) {
+    .has-motion .race-intro::after {
+      content: '';
+      display: block;
+      height: 28svh;
+    }
+    .has-motion .race-head {
+      position: sticky;
+      top: max(82px, 14svh);
+    }
+    @media (max-width: 800px) {
+      .has-motion .race-intro::after {
+        height: 14svh;
+      }
+    }
+  }
+}

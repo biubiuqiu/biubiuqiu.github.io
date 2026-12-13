@@ -1,6 +1,7 @@
 """Build the writing archive, article metadata, accessible TOCs and Atom feed.
 Publication dates are never inferred from build time.
 """
+from frontend import page_assets
 from code_blocks import render_blocks
 
 import html
@@ -125,14 +126,9 @@ def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, c
     bootstrap = (root / "src/theme-init.js").read_text()
     theme = theme_menu_for(copy)
     def shell(title,description,path,body,post=None,hero=''):
-        extras = '<link rel="stylesheet" href="/archive-filter.css?v=3">'
-        if not post:
-            extras += '<link rel="stylesheet" href="/cinema.css?v=3"><script defer src="/scenes.js?v=3"></script>'
+        frontend = page_assets("article" if post else "archive", language, post["slug"] if post else None)
+        extras = ""
         if post:
-            slug=post['slug']
-            assets={'agent-context-management':(['context-demos'],['context-demos']), 'agent-tool-design':(['context-demos','tool-demos','parameter-demos'],['tool-demos','parameter-demos']), 'agent-sandbox-workspace':(['context-demos','sandbox-demos'],['sandbox-demos']), 'agent-sandbox-economics':(['sandbox-capacity'],['sandbox-capacity'])}
-            css,js=assets.get(slug,([],[]))
-            extras=''.join('<link rel="stylesheet" href="/'+x+'.css?v=1">' for x in css)+''.join('<script src="'+home+x+'.js?v=1" defer></script>' for x in js)
             schema={'@context':'https://schema.org','@type':'BlogPosting','headline':post['title'],'description':description,'datePublished':post['date'],'author':{'@type':'Person','name':'Denis Wen','url':base_url},'mainEntityOfPage':locale_base+path,'image':origin+post['cover'],'wordCount':post['words'],'timeRequired':'PT'+str(post['minutes'])+'M','inLanguage':language,'keywords':post['tags']}
             if post.get('updated'): schema['dateModified']=post['updated']
             extras+='<meta property="article:published_time" content="'+post['date']+'"><meta property="article:author" content="Denis Wen"><meta property="og:image" content="'+origin+post['cover']+'"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('<',r'\u003c')+'</script>'
@@ -142,7 +138,7 @@ def build_writing(root, base_url, language, locales, menu_for, theme_menu_for, c
         messages = json.dumps({key: ui[key] for key in message_keys}, ensure_ascii=False).replace("<", r"\u003c")
         return templates["page"].format_map(common | dict(lang=language, home=home, title=E(title), description=E(description), canonical=locale_base+path,
             alternates="\n".join(alternates), og_type="article" if post else "website", og_locale=locales[language]["og_locale"],
-            bootstrap=bootstrap, messages=messages, extras=extras, writing_version=10 if post else 11, kind="post-page" if post else "archive-page",
+            bootstrap=bootstrap, messages=messages, extras=extras, frontend=frontend, kind="post-page" if post else "archive-page",
             index_current="" if post else ' aria-current="page"', locale_menu=menu_for(language, copy, path), theme_menu=theme, hero=hero, body_html=body))
     def card(p):
         image = E(p.get('thumbnail', p['cover']), quote=True)

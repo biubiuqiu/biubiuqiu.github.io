@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
+from frontend import home_template, page_assets
 from albums import album_content
 from demo_locales import build_demo_locales
 from writing import featured_writing, build_writing, load_posts, title_phrases
@@ -21,7 +22,7 @@ LANGUAGES = {
     "ja": {"label": "日本語", "path": "ja", "og_locale": "ja_JP"},
 }
 TOKENS = re.compile(r"\{\{([a-z_0-9]+)\}\}")
-RAW_KEYS = {"alternates", "og_alternates", "locale_menu", "theme_menu", "theme_bootstrap", "hiking_gallery", "featured_writing", "latest_title", "album_sections", "album_links", "album_alternates"}
+RAW_KEYS = {"frontend", "alternates", "og_alternates", "locale_menu", "theme_menu", "theme_bootstrap", "hiking_gallery", "featured_writing", "latest_title", "album_sections", "album_links", "album_alternates"}
 SYSTEM_KEYS = RAW_KEYS | {"lang", "site_base_url", "canonical", "asset_prefix", "og_locale", "latest_slug", "latest_date", "latest_excerpt", "latest_read_time", "album_count", "album_path", "album_canonical", "home_path"}
 
 
@@ -92,10 +93,8 @@ def build() -> None:
         if hashlib.sha256(path.read_bytes()).hexdigest() != image["sha256"]:
             raise ValueError(f"Full-resolution image checksum mismatch: {image['path']}")
 
-    template = (ROOT / "src" / "template.html").read_text(encoding="utf-8")
-    project_block = (ROOT / "src/project.html").read_text()
-    template = template.replace("{{project_block}}", project_block)
-    viewer = (ROOT / "src/viewer.html").read_text().rstrip()
+    template = home_template()
+    viewer = (ROOT / "src/legacy/viewer.html").read_text().rstrip()
     template = template.replace("{{viewer}}", viewer)
     album_template = (ROOT / "src/album.html").read_text().replace("{{viewer}}", viewer)
     translations = json.loads((ROOT / "src" / "locales.json").read_text(encoding="utf-8"))
@@ -126,6 +125,7 @@ def build() -> None:
         ]
         values = {
             **copy,
+            "frontend": page_assets("home", language),
             "lang": language,
             "home_path": home,
             "album_path": url_for(language).removeprefix(BASE_URL.rstrip("/")) + "gallery/",
@@ -157,6 +157,7 @@ def build() -> None:
         output.write_text(page, encoding="utf-8")
         values.update(album_content(ROOT, language, copy["album_count_format"]))
         values.update(
+            frontend=page_assets("gallery", language),
             album_canonical=url_for(language) + "gallery/",
             album_alternates="\n".join(
                 f'<link rel="alternate" hreflang="{other}" href="{url_for(other)}gallery/">'

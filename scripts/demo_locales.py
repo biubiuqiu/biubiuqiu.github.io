@@ -1,9 +1,9 @@
 """Build localized copies of the existing, dependency-free article demonstrations."""
 import json
 import re
-from pathlib import Path
+from frontend import DEMOS
 
-DEMO_FILES = ("context-demos", "tool-demos", "parameter-demos", "sandbox-demos", "sandbox-capacity")
+DEMO_FILES = sorted({name for names in DEMOS.values() for name in names})
 # These files use only quoted strings or simple template literals for UI copy.
 STRING = re.compile(r"""(?P<quote>['"`])(?P<text>(?:\\.|(?!(?P=quote)).)*)(?P=quote)""")
 HAN = re.compile(r"[\u3400-\u9fff]")
@@ -11,10 +11,11 @@ HAN = re.compile(r"[\u3400-\u9fff]")
 
 def build_demo_locales(root):
     messages = json.loads((root / "src/demo-messages.json").read_text(encoding="utf-8"))
+    directory = root / "static/demos"
     used = set()
     for demo in DEMO_FILES:
         name = demo + ".js"
-        source = (root / name).read_text(encoding="utf-8")
+        source = (directory / name).read_text(encoding="utf-8")
         for locale in ("en", "ja"):
             def localize(match):
                 text = match["text"]
@@ -28,7 +29,7 @@ def build_demo_locales(root):
                     return "`" + translation + "`"
                 return json.dumps(translation, ensure_ascii=False)
             output = STRING.sub(localize, source)
-            (root / locale).mkdir(exist_ok=True)
-            (root / locale / name).write_text(output, encoding="utf-8")
+            (directory / locale).mkdir(exist_ok=True)
+            (directory / locale / name).write_text(output, encoding="utf-8")
     if used != set(messages):
         raise ValueError("Unused translations in src/demo-messages.json")

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8f3ed">
+    <title>{{page_title}}</title>
+    <meta name="description" content="{{description}}">
+    <link rel="canonical" href="{{canonical}}">
+{{alternates}}
+    <meta property="og:image" content="{{site_base_url}}assets/hiking/originals/IMG_1909.jpeg">
+    <meta property="og:image:alt" content="{{cover_alt}}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="{{og_locale}}">
+{{og_alternates}}
+    <meta property="og:title" content="{{social_title}}">
+    <meta property="og:description" content="{{social_description}}">
+    <meta property="og:url" content="{{canonical}}">
+    <link rel="icon" href="{{asset_prefix}}favicon.ico?v=3" sizes="any"><link rel="icon" href="{{asset_prefix}}favicon.svg?v=3" type="image/svg+xml">
+    <script>{{theme_bootstrap}}</script>
+    {{frontend}}
+  </head>
+  <body class="home-page" data-search-label="{{global_search}}" data-nav-label="{{global_nav}}">
+    <a class="skip-link" href="#main">{{skip_link}}</a>
+    <!-- include: opening -->
+    <main class="home-main" id="main" data-pagefind-body><span class="sr-only" data-pagefind-meta="title">Denis Wen · Lester</span>
+      <!-- include: journal -->
+      <!-- include: project -->
+      <!-- include: mountains -->
+      <div class="home-pages page-width">
+        <!-- include: hiking -->
+        <section class="leisure" id="interests" aria-labelledby="leisure-title"><h2 class="accent-title" id="leisure-title">{{leisure_title}}</h2>
+          <div class="leisure-spread">
+            <!-- include: movies -->
+            <!-- include: games -->
+          </div>
+        </section>
+
+        <div class="journal-notes">
+          <!-- include: agent -->
+          <!-- include: race -->
+        </div>
+      </div>
+      <section class="closing-print">
+        <img src="{{asset_prefix}}assets/hiking/img_1931.webp" srcset="{{asset_prefix}}assets/hiking/img_1931.webp 1200w, {{asset_prefix}}assets/hiking/full/img_1931.jpg 1536w" sizes="100vw" width="1200" height="900" alt="" loading="lazy">
+        <div class="page-width"><p>{{closing_line}}</p><a href="{{home_path}}gallery/">{{gallery_title}}　↗</a></div>
+      </section>
+    </main>
+{{viewer}}
+    <footer class="site-footer page-width"><a class="footer-brand" href="./">Denis Wen</a><span>© 2026 · {{footer_note}}</span><a class="footer-github" href="https://github.com/biubiuqiu" target="_blank" rel="noopener noreferrer">GitHub<span class="icon icon-arrow" aria-hidden="true"></span></a></footer>
+  </body>
+</html>

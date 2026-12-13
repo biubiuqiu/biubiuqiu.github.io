@@ -9,7 +9,7 @@
   --cover-shade-mobile: linear-gradient(0deg, #211924f2, #241b2ab0 32%, #221a2b18 75%);
   --section-space: clamp(56px, 7vw, 112px);
   --editorial-gap: clamp(28px, 5.5vw, 84px);
-  --section-heading: 500 clamp(2.25rem, 4vw, 4rem)/1.17 var(--display);
+  --section-heading: 500 clamp(2.25rem, 4vw, 4rem) / 1.17 var(--display);
   --project-ground: #2e2632;
   --project-panel: #392f3d;
   --project-rule: #6c5c70;
@@ -17,7 +17,10 @@
   --project-muted: #d9cbd7;
   --project-signal: #f3b7c3;
 }
-html:has(.home-page), .home-page { overflow-x: clip; }
+html:has(.home-page),
+.home-page {
+  overflow-x: clip;
+}
 
 .home-page .cover {
   min-height: clamp(39rem, 90svh, 62rem);
@@ -26,21 +29,27 @@ html:has(.home-page), .home-page { overflow-x: clip; }
   inset: 0;
   background: var(--cover-shade);
 }
-.home-page .cover .site-header { z-index: var(--z-navigation); }
+.home-page .cover .site-header {
+  z-index: var(--z-navigation);
+}
 .home-page .cover .hero {
   align-self: end;
   padding-block: var(--space-6) clamp(64px, 10svh, 126px);
   color: var(--cover-ink);
 }
-.home-page .cover-copy { max-width: 44rem; }
+.home-page .cover-copy {
+  max-width: 44rem;
+}
 .home-page .cover .hero h1 {
   color: inherit;
-  font: 500 clamp(3.2rem, 5.6vw, 6.1rem)/1.12 var(--display);
-  letter-spacing: -.047em;
+  font: 500 clamp(3.2rem, 5.6vw, 6.1rem) / 1.12 var(--display);
+  letter-spacing: -0.047em;
   overflow-wrap: break-word;
   min-width: 0;
 }
-.home-page .cover .hero h1 span { display: block; }
+.home-page .cover .hero h1 span {
+  display: block;
+}
 .home-page .cover .intro {
   margin-block: var(--space-5) 0;
   font-size: clamp(1rem, 1.3vw, 1.15rem);
@@ -59,7 +68,9 @@ html:has(.home-page), .home-page { overflow-x: clip; }
   white-space: nowrap;
   transition: background var(--duration-fast);
 }
-.home-page .cover-read:is(:hover, :active) { background: var(--cover-button-hover); }
+.home-page .cover-read:is(:hover, :active) {
+  background: var(--cover-button-hover);
+}
 .home-page .explore-scroll {
   position: absolute;
   bottom: var(--space-5);
@@ -72,17 +83,31 @@ html:has(.home-page), .home-page { overflow-x: clip; }
   border: 1px solid currentColor;
   border-radius: 50%;
 }
-.cover .explore-scroll:focus-visible { outline-color: var(--cover-ink); }
+.cover .explore-scroll:focus-visible {
+  outline-color: var(--cover-ink);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .cover-copy { animation: hero-arrive .55s var(--ease-out) both; }
+  .cover-copy {
+    animation: hero-arrive 0.55s var(--ease-out) both;
+  }
   @keyframes hero-arrive {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 
-.home-main { padding: 0; }
-.journal-index { padding-block: clamp(44px, 4.5vw, 72px) var(--section-space); }
+.home-main {
+  padding: 0;
+}
+.journal-index {
+  padding-block: clamp(44px, 4.5vw, 72px) var(--section-space);
+}
 .journal-heading {
   display: flex;
   align-items: baseline;
@@ -92,13 +117,17 @@ html:has(.home-page), .home-page { overflow-x: clip; }
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--line);
 }
-.journal-heading h2, .trail-copy h2, .home-pages .leisure > h2 {
+.journal-heading h2,
+.trail-copy h2,
+.home-pages .leisure > h2 {
   min-width: 0;
   overflow-wrap: break-word;
   font: var(--section-heading);
-  letter-spacing: -.045em;
+  letter-spacing: -0.045em;
 }
-.journal-heading .text-link { white-space: nowrap; }
+.journal-heading .text-link {
+  white-space: nowrap;
+}
 .journal-columns {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -114,8 +143,8 @@ html:has(.home-page), .home-page { overflow-x: clip; }
 .journal-lead .latest-title {
   min-width: 0;
   overflow-wrap: break-word;
-  font: 500 clamp(1.7rem, 3vw, 3.1rem)/1.24 var(--display);
-  letter-spacing: -.028em;
+  font: 500 clamp(1.7rem, 3vw, 3.1rem) / 1.24 var(--display);
+  letter-spacing: -0.028em;
   text-wrap: balance;
 }
 .journal-lead .latest-excerpt {
@@ -133,21 +162,38 @@ html:has(.home-page), .home-page { overflow-x: clip; }
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }
-.journal-lead-link .journal-meta > span:first-child { color: var(--accent); font-weight: 600; }
-.journal-rows { margin: 0; padding: 0; list-style: none; }
-.journal-rows li { border-bottom: 1px solid var(--line); }
-.journal-rows a { display: block; padding: var(--space-4) 0; }
-.journal-rows li:first-child a { padding-top: 0; }
+.journal-lead-link .journal-meta > span:first-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+.journal-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journal-rows li {
+  border-bottom: 1px solid var(--line);
+}
+.journal-rows a {
+  display: block;
+  padding: var(--space-4) 0;
+}
+.journal-rows li:first-child a {
+  padding-top: 0;
+}
 .journal-row-title {
   display: block;
-  font: 500 clamp(1.12rem, 1.65vw, 1.45rem)/1.4 var(--display);
+  font: 500 clamp(1.12rem, 1.65vw, 1.45rem) / 1.4 var(--display);
   text-wrap: pretty;
 }
-.journal-rows .journal-meta { margin-top: var(--space-2); }
-.journal-lead-link:hover .latest-title, .journal-rows a:hover .journal-row-title {
+.journal-rows .journal-meta {
+  margin-top: var(--space-2);
+}
+.journal-lead-link:hover .latest-title,
+.journal-rows a:hover .journal-row-title {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: .2em;
+  text-underline-offset: 0.2em;
 }
 
 .project-showcase {
@@ -155,10 +201,17 @@ html:has(.home-page), .home-page { overflow-x: clip; }
   background: var(--project-ground);
   color: var(--project-ink);
 }
-.project-showcase :is(h2,h3,dt) { color: inherit; }
-.project-showcase :is(a,button):focus-visible { outline-color: var(--project-signal); }
-.project-showcase .text-link { color: var(--project-signal); }
-.project-intro, .project-grid {
+.project-showcase :is(h2, h3, dt) {
+  color: inherit;
+}
+.project-showcase :is(a, button):focus-visible {
+  outline-color: var(--project-signal);
+}
+.project-showcase .text-link {
+  color: var(--project-signal);
+}
+.project-intro,
+.project-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: var(--editorial-gap);
@@ -168,13 +221,20 @@ html:has(.home-page), .home-page { overflow-x: clip; }
   margin-bottom: var(--space-7);
 }
 .project-intro h2 {
-  font: 500 clamp(4rem, 9.4vw, 8rem)/.96 var(--display);
-  letter-spacing: -.065em;
+  font: 500 clamp(4rem, 9.4vw, 8rem) / 0.96 var(--display);
+  letter-spacing: -0.065em;
   overflow-wrap: break-word;
   min-width: 0;
 }
-.project-lead { font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.55; }
-.project-name-story { color: var(--project-muted); margin-block: var(--space-3); line-height: 1.6; }
+.project-lead {
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  line-height: 1.55;
+}
+.project-name-story {
+  color: var(--project-muted);
+  margin-block: var(--space-3);
+  line-height: 1.6;
+}
 .runtime-card {
   align-self: start;
   background: var(--project-panel);
@@ -182,16 +242,24 @@ html:has(.home-page), .home-page { overflow-x: clip; }
   border-radius: var(--radius-sm);
   padding: clamp(16px, 2.25vw, 32px);
 }
-.runtime-card h3 { font: 500 clamp(1.22rem, 2vw, 1.55rem)/1.3 var(--display); }
+.runtime-card h3 {
+  font: 500 clamp(1.22rem, 2vw, 1.55rem) / 1.3 var(--display);
+}
 .runtime-flow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) .2fr minmax(0, 1fr) .2fr minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr) 0.2fr minmax(0, 1fr) 0.2fr minmax(0, 1.15fr);
   align-items: center;
   margin-block: var(--space-5);
   font-size: var(--text-sm);
 }
-.runtime-providers, .runtime-targets { display: grid; gap: var(--space-2); }
-.runtime-providers span, .runtime-targets span, .runtime-core {
+.runtime-providers,
+.runtime-targets {
+  display: grid;
+  gap: var(--space-2);
+}
+.runtime-providers span,
+.runtime-targets span,
+.runtime-core {
   padding: var(--space-2) var(--space-1);
   border: 1px solid var(--project-rule);
   border-radius: var(--radius-xs);
@@ -199,20 +267,36 @@ html:has(.home-page), .home-page { overflow-x: clip; }
   line-height: 1.35;
   overflow-wrap: break-word;
 }
-.runtime-core { border-color: var(--project-signal); color: var(--project-signal); }
-.flow-wire { height: 1px; background: var(--project-signal); }
-.project-features { margin: 0; }
+.runtime-core {
+  border-color: var(--project-signal);
+  color: var(--project-signal);
+}
+.flow-wire {
+  height: 1px;
+  background: var(--project-signal);
+}
+.project-features {
+  margin: 0;
+}
 .project-features > div {
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: var(--space-3);
   padding-block: var(--space-3);
   border-top: 1px solid var(--project-rule);
 }
-.project-features dt { font-weight: 600; }
-.project-features dd { margin: 0; color: var(--project-muted); line-height: 1.55; }
+.project-features dt {
+  font-weight: 600;
+}
+.project-features dd {
+  margin: 0;
+  color: var(--project-muted);
+  line-height: 1.55;
+}
 
-.home-pages { padding-block: var(--section-space) var(--space-4); }
+.home-pages {
+  padding-block: var(--section-space) var(--space-4);
+}
 .hiking-story {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
@@ -221,35 +305,92 @@ html:has(.home-page), .home-page { overflow-x: clip; }
   border: 0;
   padding: 0;
 }
-.trail-copy { padding-top: var(--space-4); border-top: 1px solid var(--line); }
-.trail-copy .hiking-intro { margin-block: var(--space-4); font-size: 1rem; line-height: 1.65; }
-.hiking-story .hiking-gallery { margin: 0; }
-.hiking-story .featured-photo img { aspect-ratio: 1200 / 650; }
-.trail-copy .route-list { border-top: 1px solid var(--line); padding-top: var(--space-3); color: var(--muted); }
-.trail-copy .text-link { margin-top: var(--space-3); }
-.home-page :is(.journal-index, .project-showcase, .interest-story, .leisure) { scroll-margin-top: 80px; }
-.home-page .site-footer { padding-block: var(--space-5) var(--space-6); }
+.trail-copy {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.trail-copy .hiking-intro {
+  margin-block: var(--space-4);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.hiking-story .hiking-gallery {
+  margin: 0;
+}
+.hiking-story .featured-photo img {
+  aspect-ratio: 1200 / 650;
+}
+.trail-copy .route-list {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+  color: var(--muted);
+}
+.trail-copy .text-link {
+  margin-top: var(--space-3);
+}
+.home-page :is(.journal-index, .project-showcase, .interest-story, .leisure) {
+  scroll-margin-top: 80px;
+}
+.home-page .site-footer {
+  padding-block: var(--space-5) var(--space-6);
+}
 
 @media (max-width: 800px) {
-  .home-page .cover { min-height: clamp(33rem, 87svh, 48rem); }
-  .home-page .cover::after { background: var(--cover-shade-mobile); }
-  .home-page .cover .cover-photo { object-position: 63% 82%; }
-  .home-page .cover .hero { padding-bottom: var(--space-8); }
-  .home-page .cover .hero h1 { font-size: clamp(2.6rem, 8.7vw, 4.45rem); }
-  .home-page .explore-scroll { right: var(--space-5); bottom: var(--space-4); }
-  .journal-columns, .project-intro, .project-grid, .hiking-story { grid-template-columns: minmax(0, 1fr); }
-  .journal-heading { margin-bottom: var(--space-5); }
-  .journal-rows a, .journal-rows li:first-child a { padding-block: var(--space-4); }
-  .journal-rows { border-top: 1px solid var(--line); }
-  .project-intro { margin-bottom: var(--space-5); gap: var(--space-4); }
-  .runtime-flow { font-size: .78rem; }
-  .trail-copy { max-width: 38em; }
+  .home-page .cover {
+    min-height: clamp(33rem, 87svh, 48rem);
+  }
+  .home-page .cover::after {
+    background: var(--cover-shade-mobile);
+  }
+  .home-page .cover .cover-photo {
+    object-position: 63% 82%;
+  }
+  .home-page .cover .hero {
+    padding-bottom: var(--space-8);
+  }
+  .home-page .cover .hero h1 {
+    font-size: clamp(2.6rem, 8.7vw, 4.45rem);
+  }
+  .home-page .explore-scroll {
+    right: var(--space-5);
+    bottom: var(--space-4);
+  }
+  .journal-columns,
+  .project-intro,
+  .project-grid,
+  .hiking-story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journal-heading {
+    margin-bottom: var(--space-5);
+  }
+  .journal-rows a,
+  .journal-rows li:first-child a {
+    padding-block: var(--space-4);
+  }
+  .journal-rows {
+    border-top: 1px solid var(--line);
+  }
+  .project-intro {
+    margin-bottom: var(--space-5);
+    gap: var(--space-4);
+  }
+  .runtime-flow {
+    font-size: 0.78rem;
+  }
+  .trail-copy {
+    max-width: 38em;
+  }
 }
 @media (max-width: 720px) {
-  .cover .liquid-nav .nav-github { display: none; }
+  .cover .liquid-nav .nav-github {
+    display: none;
+  }
 }
 @media (max-width: 430px) {
-  .cover .liquid-nav > a { padding-inline: 6px; }
+  .cover .liquid-nav > a {
+    padding-inline: 6px;
+  }
 }
 
 /* A visible focus ring over photography and a stable surface behind menu text. */
