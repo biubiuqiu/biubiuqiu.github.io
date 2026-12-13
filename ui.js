@@ -106,6 +106,17 @@
     const prev=make(terms.prev,'‹'),next=make(terms.next,'›');
     track.before(shell);shell.append(toolbar,viewport);toolbar.append(prev,next);viewport.append(track);
     viewport.tabIndex=0;viewport.setAttribute('aria-label',track.closest('section').querySelector('h2,h3')?.textContent||terms.gallery);
+    // Observe each photo within the rail so both native scrolling and
+    // Embla dragging can move the picture without moving its hit target.
+    if(track.matches('.f1-gallery') && window.IntersectionObserver){
+      const framing = new IntersectionObserver(entries=>{
+        for(const entry of entries){
+          const zoom = 1 + Math.max(0, .88-entry.intersectionRatio)*.22;
+          entry.target.style.setProperty('--race-zoom',zoom.toFixed(3));
+        }
+      },{root:viewport,threshold:Array.from({length:41},(_,i)=>i/40)});
+      for(const photo of track.children) framing.observe(photo);
+    }
     // Fine pointers include Mac trackpads. Leave horizontal scrolling and
     // momentum to the browser, without a wheel threshold or snap-back.
     if (window.EmblaCarousel && matchMedia('(pointer: coarse) and (hover: none)').matches) {

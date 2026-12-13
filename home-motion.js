@@ -152,20 +152,42 @@ window.homeScenes = ({cue, reveal, mobile, tall, find, lift, rest, rise, opening
     });
   });
 
-  const race = find('.race-head');
-  cue(race, find('.race-backdrop'), .96, .14, [
-    {transform:'translateX(12%) scale(1.35)', opacity:0},
-    {transform:'none', opacity:.85}
-  ]);
-  cue(race, find('.race-number'), 1, .56, [
-    {opacity:0, transform:'translateX(-75%) scale(1.4)'}, rest
-  ]);
-  cue(race, race?.querySelector('div'), .93, .55, [
-    {opacity:0, transform:'translateX(12%)'}, rest
-  ]);
-  cue(find('.f1 .carousel-shell'), find('.f1 .carousel-viewport'), 1, .5, [
-    {clipPath:'inset(0 58% 0 0)'}, {clipPath:'inset(0 0% 0 0)'}
-  ]);
+  // Use the stationary wrapper as the clock. The name sits below the
+  // photo on phones, so its entrance starts later than the photograph.
+  const race = find('.race-intro');
+  const sweepIn = [
+    {clipPath:'polygon(118% 0, 118% 0, 100% 100%, 100% 100%)'},
+    {clipPath:'polygon(0% 0, 118% 0, 100% 100%, -18% 100%)'}
+  ];
+  const speed = 'cubic-bezier(.34,.05,.21,1)';
+  cue(race, find('.race-day'), mobile ? .9 : .62, .16, [
+    {opacity:.1, transform:'translateX(19%) scale(1.45)'}, rest
+  ], speed);
+  const switchAt = tall && mobile ? .26 : .18;
+  cue(race, find('.race-backdrop'), switchAt, tall && mobile ? .005 : -.11, sweepIn, sweep);
+  cue(race, find('.race-backdrop'), switchAt, -.36, [
+    {transform:'scale(1.24)', transformOrigin:'42% 100%'},
+    {transform:'none', transformOrigin:'42% 100%'}
+  ], 'linear');
+  const start = mobile ? .56 : .79;
+  cue(race, find('.race-number'), start, start-.4, [
+    {opacity:0, transform:'translateX(-110%) scale(1.55)'}, rest
+  ], speed);
+  cue(race, find('.race-series'), start-.06, start-.36, lift(24), speed);
+  race.querySelectorAll('#f1-title span').forEach((word,i) => {
+    cue(race, word, start-.1-i*.075, start-.45-i*.075, [
+      {opacity:0, transform:'translateX(52%) skewX(-14deg)'}, rest
+    ], speed);
+  });
+  document.querySelectorAll('.f1-figure').forEach((photo,i) => {
+    const lag = mobile ? 0 : i*.055;
+    const link = photo.querySelector('.media-photo');
+    cue(photo, link, .98-lag, .54-lag, sweepIn, speed);
+    cue(photo, link, 1-lag, .5-lag, [
+      {opacity:.2,transform:'translateY(56px)'}, rest
+    ], speed);
+    reveal(photo.querySelector('figcaption'), 0, 24);
+  });
   const closing = find('.closing-print');
   cue(closing, closing?.querySelector('img'), 1, .12, [
     {transform:'scale(1.2) translateY(-6%)'}, {transform:'none'}
