@@ -5,7 +5,7 @@
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 800px)');
-  const tall = matchMedia('(min-height: 640px)');
+  const tall = matchMedia('(min-height: 550px)');
   const clamp = n => Math.max(0, Math.min(1, n));
   const scenes = new Map();
   const active = new Set();
@@ -71,10 +71,16 @@
   function reveal(el, delay = 0, distance = 32) {
     if (!el) return;
     el.setAttribute('data-reveal', '');
-    cue(el, el, 1 - delay, .69 - delay, [
-      {opacity:0, transform:'translateY('+distance+'px)'},
-      {opacity:1, transform:'none'}
-    ], 'cubic-bezier(.28,.12,.24,1)');
+    const title = el.matches('h2,h3,.journal-heading,.closing-print p');
+    const from = {opacity:0, transform:'translateY('+distance+'px)'};
+    const to = {opacity:1, transform:'none'};
+    if (title) {
+      // Reveal the type from the baseline as the whole line rises.
+      from.clipPath = 'inset(0% -8% 95% -8%)';
+      to.clipPath = 'inset(-22% -8% -22% -8%)';
+    }
+    cue(el, el, 1 - delay, (title ? .61 : .67) - delay, [from, to],
+      'cubic-bezier(.33,.08,.24,1)');
   }
 
   function build() {
@@ -88,7 +94,7 @@
 
     const find = selector => document.querySelector(selector);
     const mobile = compact.matches;
-    const rise = mobile ? 32 : 64;
+    const rise = mobile ? 54 : 88;
     const rest = {opacity:1, transform:'none'};
     const lift = (y=rise) => [{opacity:0, transform:'translateY('+y+'px)'}, rest];
 
@@ -117,13 +123,13 @@
       reveal(group.querySelector('header span'), .05, 20);
       group.querySelectorAll('figure').forEach((frame, i) => {
         const offset = mobile ? 0 : (i % 2) * .08;
-        const crop = mobile ? '10% 6% 15% 6%' : i % 2 ? '5% 0% 5% 22%' : '5% 22% 5% 0%';
+        const crop = mobile ? '15% 12% 21% 12%' : i % 2 ? '8% 0% 8% 35%' : '8% 35% 8% 0%';
         cue(frame, frame.querySelector('a'), 1-offset, .5-offset, [
           {opacity:.08, clipPath:'inset('+crop+')'},
           {opacity:1, clipPath:'inset(0% 0% 0% 0%)'}
-        ]);
+        ], 'cubic-bezier(.36,.08,.24,1)');
         cue(frame, frame.querySelector('img'), 1-offset, .24, [
-          {transform:'scale(1.19)'}, {transform:'none'}
+          {transform:'scale(1.3)'}, {transform:'none'}
         ]);
         reveal(frame.querySelector('figcaption'), 0, 18);
       });
@@ -137,18 +143,18 @@
     ], 'linear');
     document.querySelectorAll('.archive-card').forEach(row => {
       reveal(row.querySelector('.card-meta'), 0, 18);
-      reveal(row.querySelector('h2'), .025, mobile ? 26 : 42);
+      reveal(row.querySelector('h2'), .025, mobile ? 42 : 64);
       reveal(row.querySelector('.archive-entry p'), .045, 24);
       reveal(row.querySelector('.post-tags'), .055, 18);
       const thumb = row.querySelector('.archive-thumb');
       if (!thumb) return;
       // Keep the cover's full width, especially when it sits below the text.
       cue(thumb, thumb, 1, .58, [
-        {opacity:.08, clipPath:'inset(12% 5% 16% 5% round 10px)'},
+        {opacity:.08, clipPath:'inset(20% 8% 23% 8% round 14px)'},
         {opacity:1, clipPath:'inset(0% 0% 0% 0% round 4px)'}
-      ]);
+      ], 'cubic-bezier(.36,.08,.24,1)');
       cue(thumb, thumb.querySelector('img'), 1, .42, [
-        {transform:'scale(1.14)'}, {transform:'none'}
+        {transform:'scale(1.23)'}, {transform:'none'}
       ]);
     });
   }

@@ -4,28 +4,49 @@ window.homeScenes = ({cue, reveal, mobile, tall, find, lift, rest, rise, opening
   // become a print on the same paper as the article index.
   if (tall) {
     const exit = 'cubic-bezier(.4,0,.65,1)';
-    cue(opening, find('.hero'), 0, -1, [
+    cue(opening, find('.hero'), 0, -.62, [
       {opacity:1, transform:'none', visibility:'visible'},
       {opacity:1, offset:.24},
-      {opacity:0, transform:'translateY(-10svh) scale(.9)', visibility:'hidden'}
+      {opacity:0, transform:'translateY(-13svh) scale(.84)', visibility:'hidden'}
     ], exit);
-    cue(opening, find('.ridge'), 0, -.78, [
+    cue(opening, find('.ridge'), 0, -.53, [
       rest, {opacity:0, transform:'translateY(-38px) scale(.8)'}
     ], exit);
     cue(opening, find('.explore-scroll'), 0, -.28, [
       {opacity:1,visibility:'visible'}, {opacity:0,visibility:'hidden'}
     ]);
-    cue(opening, find('.print-caption'), -.08, -.65, [
+    cue(opening, find('.print-caption'), -.08, -.44, [
       rest, {opacity:0, transform:'translateY(-12px)'}
     ]);
-    cue(opening, find('.cover-photo'), 0, -1.75, [
+    cue(opening, find('.cover-photo'), 0, -.88, [
       {transform:'none'},
-      {transform:mobile ? 'translateY(-5%) scale(1.16)' : 'translateY(-6%) scale(1.22)'}
+      {transform:mobile ? 'translateY(-6%) scale(1.22)' : 'translateY(-8%) scale(1.3)'}
     ], 'linear');
-    cue(opening, find('.night-sky'), -.38, -.98, [
-      {opacity:0, transform:'scale(1.34)'}, {opacity:1, transform:'none'}
-    ], exit);
-    cue(opening, find('.cover-frame'), -.82, -1.38, [
+
+    // Dusk dissolves into night. Let the three lines settle before
+    // the photograph starts moving up with the article index.
+    // Replace the lower ridge first so the two skylines don't overlap.
+    const night = find('.night-scene');
+    if (CSS.supports('mask-position', '50% 100%')) {
+      cue(opening, night, -.23, -.72, [
+        {maskPosition:'50% 0%', visibility:'hidden'},
+        {maskPosition:'50% 100%', visibility:'visible'}
+      ], exit);
+    } else {
+      cue(opening, night, -.3, -.7, [
+        {opacity:0, visibility:'hidden'}, {opacity:1, visibility:'visible'}
+      ], exit);
+    }
+    cue(opening, find('.night-sky'), -.24, -1.12, [
+      {transform:'scale(1.38)'}, {transform:'none'}
+    ], 'cubic-bezier(.28,.14,.3,1)');
+    cue(opening, find('.night-label'), -.44, -.66, lift(24));
+    cue(opening, find('.night-scene strong'), -.49, -.81, [
+      {opacity:0, transform:'translateY(.85em)', clipPath:'inset(0 0 100% 0)'},
+      {opacity:1, transform:'none', clipPath:'inset(-20% -10% -20% -10%)'}
+    ], 'cubic-bezier(.3,.1,.25,1)');
+    cue(opening, find('.night-caption'), -.61, -.90, lift(36));
+    cue(opening, find('.cover-frame'), -1, -1.45, [
       {clipPath:'inset(0% 0% 0% round 0px)'},
       {clipPath:mobile ? 'inset(15% 5% 4% round 14px)' : 'inset(17% 5% 4% round 20px)'}
     ], exit);
@@ -39,10 +60,10 @@ window.homeScenes = ({cue, reveal, mobile, tall, find, lift, rest, rise, opening
   const heading = find('.journal-heading');
   reveal(heading, 0, rise);
   const landscape = find('.lead-landscape');
-  cue(landscape, landscape, 1, .54, [
-    {opacity:.1, clipPath:'inset(10% 9% 12% 9%)'},
-    {opacity:1, clipPath:'inset(0% 0% 0% 0%)'}
-  ]);
+  cue(landscape, landscape, 1, .51, [
+    {opacity:0, clipPath:'inset(18% 24% 23% 24% round 20px)'},
+    {opacity:1, clipPath:'inset(0% 0% 0% 0% round 0px)'}
+  ], 'cubic-bezier(.36,.08,.24,1)');
   reveal(find('.latest-title'), 0, rise);
   reveal(find('.latest-excerpt'), .035, 28);
   reveal(find('.journal-lead .journal-meta'), .055, 18);
@@ -99,10 +120,10 @@ window.homeScenes = ({cue, reveal, mobile, tall, find, lift, rest, rise, opening
   // Keep the thumbnail links and horizontal carousel tracks stationary.
   const mountain = find('.featured-photo');
   cue(mountain, mountain?.querySelector('figure'), 1, .42, [
-    {clipPath:'inset(9% 24% round 24px)'}, {clipPath:'inset(0% 0% round 0px)'}
+    {clipPath:'inset(15% 30% round 30px)'}, {clipPath:'inset(0% 0% round 0px)'}
   ]);
   cue(mountain, mountain?.querySelector('img'), 1, .26, [
-    {transform:'scale(1.18)'}, {transform:'none'}
+    {transform:'scale(1.28)'}, {transform:'none'}
   ]);
   reveal(find('#hiking-title'), 0, rise);
   reveal(find('.hiking-intro'), .04);

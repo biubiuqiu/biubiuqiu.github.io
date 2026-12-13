@@ -29,10 +29,10 @@
     <script src="/ui.js?v=5" defer></script>
     <script type="module" src="/photo-gallery.js?v=4"></script>
     <link rel="stylesheet" href="/design.css?v=4">
-    <link rel="stylesheet" href="/ui-home.css?v=8">
-    <link rel="stylesheet" href="/cinema.css?v=2">
-    <script defer src="/scenes.js?v=2"></script>
-    <script src="/home-motion.js?v=3" defer></script>
+    <link rel="stylesheet" href="/ui-home.css?v=9">
+    <link rel="stylesheet" href="/cinema.css?v=3">
+    <script defer src="/scenes.js?v=3"></script>
+    <script src="/home-motion.js?v=4" defer></script>
   </head>
   <body class="home-page" data-search-label="{{global_search}}" data-nav-label="{{global_nav}}">
     <a class="skip-link" href="#main">{{skip_link}}</a>
@@ -40,7 +40,14 @@
       <div class="cover">
         <div class="cover-frame">
           <img class="cover-photo" src="{{asset_prefix}}assets/hiking/originals/IMG_1909.jpeg" alt="{{cover_alt}}" width="1536" height="1152" fetchpriority="high">
-          <img class="night-sky" src="/assets/hiking/reading/IMG_1867.webp" fetchpriority="low" decoding="async" alt="">
+          <figure class="night-scene">
+            <img class="night-sky" src="/assets/hiking/reading/IMG_1867.webp" fetchpriority="low" decoding="async" alt="">
+            <figcaption>
+              <span class="night-label"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg>{{gallery_title}}</span>
+              <strong>{{night_title}}</strong>
+              <span class="night-caption">{{night_caption}}</span>
+            </figcaption>
+          </figure>
         </div>
         <header class="site-header page-width">
           <a class="brand" href="./" aria-label="{{home_label}}">Denis Wen</a>

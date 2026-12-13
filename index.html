@@ -50,10 +50,10 @@
     <script src="/ui.js?v=5" defer></script>
     <script type="module" src="/photo-gallery.js?v=4"></script>
     <link rel="stylesheet" href="/design.css?v=4">
-    <link rel="stylesheet" href="/ui-home.css?v=8">
-    <link rel="stylesheet" href="/cinema.css?v=2">
-    <script defer src="/scenes.js?v=2"></script>
-    <script src="/home-motion.js?v=3" defer></script>
+    <link rel="stylesheet" href="/ui-home.css?v=9">
+    <link rel="stylesheet" href="/cinema.css?v=3">
+    <script defer src="/scenes.js?v=3"></script>
+    <script src="/home-motion.js?v=4" defer></script>
   </head>
   <body class="home-page" data-search-label="搜索" data-nav-label="导航">
     <a class="skip-link" href="#main">跳到正文</a>
@@ -61,7 +61,14 @@
       <div class="cover">
         <div class="cover-frame">
           <img class="cover-photo" src="./assets/hiking/originals/IMG_1909.jpeg" alt="粉色晚霞下，雪峰从云海间露出。" width="1536" height="1152" fetchpriority="high">
-          <img class="night-sky" src="/assets/hiking/reading/IMG_1867.webp" fetchpriority="low" decoding="async" alt="">
+          <figure class="night-scene">
+            <img class="night-sky" src="/assets/hiking/reading/IMG_1867.webp" fetchpriority="low" decoding="async" alt="">
+            <figcaption>
+              <span class="night-label"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg>沿途所见</span>
+              <strong>山谷里的灯火</strong>
+              <span class="night-caption">天黑以后，一盏盏灯勾出了山路的轮廓。</span>
+            </figcaption>
+          </figure>
         </div>
         <header class="site-header page-width">
           <a class="brand" href="./" aria-label="Denis Wen 首页">Denis Wen</a>

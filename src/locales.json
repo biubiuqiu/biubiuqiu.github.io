@@ -1,6 +1,8 @@
 {
   "zh-CN": {
     "print_caption": "晚霞与雪峰",
+    "night_title": "山谷里的灯火",
+    "night_caption": "天黑以后，一盏盏灯勾出了山路的轮廓。",
     "closing_line": "在代码与山野之间，保持好奇。",
     "agent_p1": "我喜欢体验新的 Agent 产品，也喜欢拆开看它们如何工作。",
     "agent_p2": "从对话方式、工具使用，到上下文、记忆和执行环境，我关心这些设计最终会怎样影响使用体验：Agent 能理解多少背景？任务中断后能否继续？人应该在什么时候参与判断？",
@@ -125,6 +127,8 @@
   },
   "en": {
     "print_caption": "Peaks at dusk",
+    "night_title": "Lights in the valley",
+    "night_caption": "After dark, the lights trace each bend in the mountain road.",
     "closing_line": "Between code and mountains, stay curious.",
     "agent_p1": "I enjoy trying new agent products and looking closely at how they work.",
     "agent_p2": "From conversation and tools to context, memory, and execution environments, I care about how design choices affect the experience. How much background can an agent understand? Can interrupted work resume? When should a person step in?",
@@ -249,6 +253,8 @@
   },
   "ja": {
     "print_caption": "夕映えの雪峰",
+    "night_title": "谷あいの灯り",
+    "night_caption": "日が暮れると、谷にともる明かりが山道の輪郭を描き出す。",
     "closing_line": "コードと山々のあいだで、好奇心を忘れずに。",
     "agent_p1": "新しいエージェント製品を試し、その仕組みを掘り下げるのが好きです。",
     "agent_p2": "対話やツールから、コンテキスト、メモリ、実行環境まで。設計の違いが使い心地にどう影響するかに関心があります。どれだけ背景を理解できるか。中断した仕事を再開できるか。人はいつ判断に加わるべきか。",

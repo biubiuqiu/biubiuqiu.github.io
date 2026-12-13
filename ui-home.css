@@ -188,15 +188,6 @@
   .home-page .project-features dd { margin-top:6px; font-size:.9rem; }
 }
 
-/* Reserve a short sticky interval for the camera move. Without JS the
-   cover remains a normal, full-height photograph. */
-@media (prefers-reduced-motion:no-preference) and (min-height:640px) {
-  .has-motion .opening::after { content:""; display:block; height:52svh; }
-  .has-motion .opening .cover { position:sticky; top:0; }
-  @media (max-width:800px) {
-    .has-motion .opening::after { height:40svh; }
-  }
-}
 .has-motion .featured-photo figure,.has-motion .closing-print { overflow:clip; }
 .has-motion .flow-wire { transform-origin:left center; }
 .has-motion .race-number { transform-origin:left center; }
