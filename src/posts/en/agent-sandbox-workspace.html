@@ -14,17 +14,39 @@
 <pre><code class="language-python">with open("numbers.txt") as f:
     total = sum(int(line) for line in f)
 print(total)</code></pre>
-<p>Grow the file from ten thousand lines to a hundred million. The computer still has to read every line and keep a running total. The model writes the same three lines once and reads back the result.</p>
+<p>Grow the file from ten thousand rows to a hundred million. The same three lines still work. Reading the file, parsing integers and adding them all take time. The model writes the rule once. The program applies it a hundred million times.</p>
 <blockquote><p>The length of a program tells you surprisingly little about how much work it will do.</p></blockquote>
-<p>This reminds me of the <strong>stored-program</strong> idea behind the von Neumann architecture. Memory holds both instructions and data. The processor fetches instructions, performs operations and branches on conditions. A loop can run the same instructions on a different value each time.</p>
-<p>The language model itself runs on a computer too. What matters here is how each step gets decided. The model generates text from context. The Python interpreter follows explicit rules for addition. <strong>When that text is code, the agent’s runtime can pass it to the interpreter.</strong></p>
-<h2 id="feedback">The script ran. Is the answer right?</h2>
-<p>Someone asks how much money came in last month. The agent sums the amount column and reports ¥500. The script exits cleanly. Then we look at the rows.</p>
-<table><thead><tr><th>Amount (CNY)</th><th>Status</th></tr></thead><tbody><tr><td>120</td><td>Paid</td></tr><tr><td>80</td><td>Fully refunded</td></tr><tr><td>300</td><td>Paid</td></tr></tbody></table>
-<p>If the question is about receipts after full refunds, the answer is <strong>¥420</strong>. A faster processor won’t spot the difference between the sum of a column and what the customer meant.</p>
-<p>The agent can group payments by status, check how the user wants to handle refunds, then revise the filter and rerun the script. Even with a million orders, a short breakdown and a few samples may be enough for that decision. Tomorrow the same script can process another file in the same format.</p>
-<p>That’s why I like giving agents a programming environment. I can ship a tool that adds numbers. The model can also write a rule I never anticipated and test it against real records.</p>
-<p><strong>Knowing how to get 50,005,000 is one skill. Knowing when to set the formula aside and open the file is another.</strong></p>
+<p>There’s a catch. If we paste a hundred million numbers into the conversation and ask the model to transcribe them into Python, we’ve already paid to move the data. Give the program a path to the file and the model can get by with the few lines of output it needs to make a decision.</p>
+<h2 id="instructions">When does text start doing work?</h2>
+<p>Paste those three lines into a chat and you can ask for a translation or a critique. Save the same text to a file and run it with Python, and the computer actually opens another file and adds up the numbers.</p>
+<p>There’s something odd about this. <strong>The model already runs on a computer. Why give it another one?</strong></p>
+<p>Consider the stored-program idea behind the von Neumann architecture. Memory can hold both instructions and data. The processor fetches instructions, performs operations and branches on conditions. A jump back lets the same instructions operate on fresh data.</p>
+<p>Here, the CPU executes the interpreter’s machine instructions. The Python source that the model wrote enters the interpreter as data. That source determines which file to open, how to iterate and when to stop.</p>
+<p>Even on the same machine, we can see two ways to do the work. Ask the model to write out every addition and it must express each subtotal as generated text. Ask it to write a loop and the running total lives in program memory. <strong>Once the loop starts, processing the next row requires no further decision from the model.</strong></p>
+<h2 id="feedback">What if the totals agree?</h2>
+<p>Go back to our experiment. Change line 42 from 42 to 24, then change line 24 from 24 to 42. The missing 18 is back. The sum is still 50,005,000.</p>
+<p>Now the user asks, “Can you confirm the file really lists 1 through 10,000 in the right order?”</p>
+<p>If a tool returns only the sum, the original file and the altered one look identical to the model. More time to think, or even a stronger model, cannot distinguish them from that number alone.</p>
+<p>The agent needs to ask the computer a different question. Where is the first line that differs from what we expect?</p>
+<pre><code class="language-python">from itertools import zip_longest
+
+with open("numbers.txt") as f:
+    rows = map(int, f)
+    expected = range(1, 10001)
+    for i, (want, got) in enumerate(zip_longest(expected, rows), 1):
+        if want != got:
+            print(i, want, got)
+            break
+    else:
+        print("OK")</code></pre>
+<p>The swapped file prints <code>24 24 42</code>. On line 24 we expected 24 and found 42. Using <code>zip_longest</code> also catches an extra or missing line at the end.</p>
+<p>Both programs read the same file and return a tiny result. The first gives us a total. The second gives us evidence that disproves a claim. <strong>What belongs in context depends on the decision that comes next.</strong></p>
+<h2 id="design">What does this change for an agent builder?</h2>
+<p>While working on Lester, I keep coming back to one design question. If I can ship a tool that sums numbers, why let an agent write programs?</p>
+<p>If all we ever need is a daily total, I’d pick the dedicated tool. It’s easy to test and to give narrowly scoped permissions. But when the user asks which line is wrong, the very detail we discarded becomes essential.</p>
+<p>With permission to revisit the original file, an agent can write a checker after hearing the follow-up. I don’t have to anticipate every question. There’s a cost. If the model interprets “in order” as “every value is present,” its checker will happily pass the swapped file. Feeding it that deliberately altered input is more useful than asking the model “Are you sure?”</p>
+<p>That’s why a shell can make the same model seem smarter. It can decide what to test and write a small program to collect evidence missing from its context.</p>
+<p>Of all the questions in this example, the third is my favorite. <strong>When the totals agree, do you still know what to check?</strong></p>
 <p>Further reading · <a href="https://arxiv.org/abs/2211.10435">PAL: Program-aided Language Models</a> · <a href="/writing/agent-sandbox-economics/">Scaling agent sandboxes</a></p>
 <details class="workspace-extras reading-extra" data-pagefind-ignore><summary>Explore three original demos on execution, workspaces and recovery</summary>
 <figure class="context-demo sandbox-lab" id="sandbox-task-demo" data-sandbox-demo="task"><figcaption><span class="demo-kicker">Step-by-step animation / worked example</span><h3>Figure 1. The model plans, the workspace executes, and results return to the model</h3><p>Choose Next or Play. The sample CSV contains three orders for 120, 80, and 300, totaling 500. The animation illustrates the steps without executing commands.</p></figcaption><div class="sandbox-stage-list"><span>Interpret</span><span>Prepare</span><span>Compute</span><span>Verify</span></div><div class="sandbox-task-panels"><section><h4>Model / runtime</h4><div class="sandbox-thought">User request: total the orders and create a summary file.</div></section><section class="sandbox-workbench"><h4>Workspace · workspace-demo</h4><div class="sandbox-file-list">Input: orders.csv</div><div class="sandbox-process">Process: not started</div></section></div><div class="sandbox-observation"><strong>Observation returned to the model</strong><pre>Nothing has run yet. There is no verified total.</pre></div><div class="demo-controls" hidden><button type="button" data-sandbox-action="prev">← Previous</button><button type="button" class="demo-play" data-sandbox-action="play">Play animation</button><button type="button" data-sandbox-action="next">Next →</button><button type="button" data-sandbox-action="reset">Reset</button><span class="demo-count">1 / 4</span></div><p class="demo-explanation" aria-live="polite">Define the aggregation rules before calling the execution environment.</p></figure>
