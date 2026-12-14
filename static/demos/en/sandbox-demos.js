@@ -19,3 +19,26 @@ document.querySelectorAll('[data-sandbox-demo]').forEach(function(root){
  var modes=[["Rebuild with temporary files","Saved separately","Unsaved workspace files are lost","Processes stop and memory is lost","Destroying the instance also discards its temporary files. Chat history cannot recreate files that were never saved elsewhere."],["Rebuild with persistent files","Saved separately","Retained on the persistent volume","Processes must restart","Mount the retained files after rebuilding. Files survive, but mounting them does not restore in-memory variables, background processes, or existing connections."],["Restore a supported snapshot","Saved separately","Requires matching filesystem state","Supported execution state can be restored","Snapshots can capture execution state. Resuming requires compatible runtimes, CPUs, filesystems, and network conditions."]];function paint(i){var s=modes[i];pressed(root,'.sandbox-state-tabs',i);text(root,'[data-state-chat]',s[1]);text(root,'[data-state-files]',s[2]);text(root,'[data-state-process]',s[3]);text(root,'.demo-explanation',s[4]);}tabs(root,'.sandbox-state-tabs',modes.map(function(s){return s[0];}),paint);paint(0);
  }
 });})();
+
+// Compare the arithmetic series with a row-by-row sum in the browser.
+document.querySelectorAll('[data-sum-lab]').forEach((lab) => {
+  const range = lab.querySelector('input[type=range]');
+  const edit = lab.querySelector('input[type=checkbox]');
+  const [formula, observed] = lab.querySelectorAll('output b');
+  const numbers = new Intl.NumberFormat(document.documentElement.lang);
+  function renderSum() {
+    const count = 10 ** Number(range.value);
+    const changed = edit.checked;
+    let sum = 0;
+    for (let row = 1; row <= count; row++) {
+      sum += changed && row === 42 ? 24 : row;
+    }
+    range.setAttribute('aria-valuetext', numbers.format(count));
+    lab.querySelector('[data-size]').textContent = numbers.format(count);
+    formula.textContent = numbers.format(count * (count + 1) / 2);
+    observed.textContent = numbers.format(sum);
+  }
+  lab.addEventListener('input', renderSum);
+  renderSum();
+  lab.hidden = false;
+});

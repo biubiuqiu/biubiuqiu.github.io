@@ -19,3 +19,26 @@ document.querySelectorAll('[data-sandbox-demo]').forEach(function(root){
  var modes=[['临时文件 + 重建','独立保存','未另存的工作文件丢失','进程终止，内存丢失','执行实例与临时文件一同销毁。聊天历史不能把没有另存的文件凭空恢复出来。'],['持久文件 + 重建','独立保存','持久卷中保留','需要重新启动进程','重建执行实例后挂载保留的文件。文件仍在，但内存变量、后台进程与原连接不会随挂载恢复。'],['受支持的快照恢复','独立保存','需匹配的文件状态','可恢复受支持的执行状态','快照可保存执行状态，但有运行时、CPU、文件系统和网络等兼容条件，不是任意机器上的无条件续跑。']];function paint(i){var s=modes[i];pressed(root,'.sandbox-state-tabs',i);text(root,'[data-state-chat]',s[1]);text(root,'[data-state-files]',s[2]);text(root,'[data-state-process]',s[3]);text(root,'.demo-explanation',s[4]);}tabs(root,'.sandbox-state-tabs',modes.map(function(s){return s[0];}),paint);paint(0);
  }
 });})();
+
+// Compare the arithmetic series with a row-by-row sum in the browser.
+document.querySelectorAll('[data-sum-lab]').forEach((lab) => {
+  const range = lab.querySelector('input[type=range]');
+  const edit = lab.querySelector('input[type=checkbox]');
+  const [formula, observed] = lab.querySelectorAll('output b');
+  const numbers = new Intl.NumberFormat(document.documentElement.lang);
+  function renderSum() {
+    const count = 10 ** Number(range.value);
+    const changed = edit.checked;
+    let sum = 0;
+    for (let row = 1; row <= count; row++) {
+      sum += changed && row === 42 ? 24 : row;
+    }
+    range.setAttribute('aria-valuetext', numbers.format(count));
+    lab.querySelector('[data-size]').textContent = numbers.format(count);
+    formula.textContent = numbers.format(count * (count + 1) / 2);
+    observed.textContent = numbers.format(sum);
+  }
+  lab.addEventListener('input', renderSum);
+  renderSum();
+  lab.hidden = false;
+});

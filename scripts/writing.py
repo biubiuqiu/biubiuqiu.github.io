@@ -44,7 +44,9 @@ class Outline(HTMLParser):
                 break
     def handle_data(self, data):
         if self.current: self.current['text'].append(data)
-        if not any(t in ('nav','button','script','style','pre') for t,c in self.stack): self.text.append(data)
+        # Optional, collapsed examples are outside the main reading time.
+        if not any(t in ('nav','button','script','style','pre') or 'reading-extra' in c for t,c in self.stack):
+            self.text.append(data)
 
 
 def enrich(content, anchor_label, reading_rate):

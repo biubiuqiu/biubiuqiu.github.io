@@ -19,3 +19,26 @@ document.querySelectorAll('[data-sandbox-demo]').forEach(function(root){
  var modes=[["一時ファイルで再構築","独立して保存","別途保存していない作業ファイルは消失","プロセスは終了し、メモリ状態は消失","インスタンスを破棄すると一時ファイルも失われます。別途保存していないファイルは会話履歴から復元できません。"],["永続ファイルで再構築","独立して保存","永続ボリュームに保持","プロセスの再起動が必要","インスタンスの再構築後に保存済みファイルをマウントします。ファイルは残りますが、メモリ内の変数やバックグラウンドプロセス、元の接続までは復元されません。"],["対応するスナップショットから復元","独立して保存","対応するファイル状態が必要","対応する実行状態は復元可能","スナップショットは実行状態を保存できます。再開にはランタイム、CPU、ファイルシステム、ネットワークなどの互換性が必要です。"]];function paint(i){var s=modes[i];pressed(root,'.sandbox-state-tabs',i);text(root,'[data-state-chat]',s[1]);text(root,'[data-state-files]',s[2]);text(root,'[data-state-process]',s[3]);text(root,'.demo-explanation',s[4]);}tabs(root,'.sandbox-state-tabs',modes.map(function(s){return s[0];}),paint);paint(0);
  }
 });})();
+
+// Compare the arithmetic series with a row-by-row sum in the browser.
+document.querySelectorAll('[data-sum-lab]').forEach((lab) => {
+  const range = lab.querySelector('input[type=range]');
+  const edit = lab.querySelector('input[type=checkbox]');
+  const [formula, observed] = lab.querySelectorAll('output b');
+  const numbers = new Intl.NumberFormat(document.documentElement.lang);
+  function renderSum() {
+    const count = 10 ** Number(range.value);
+    const changed = edit.checked;
+    let sum = 0;
+    for (let row = 1; row <= count; row++) {
+      sum += changed && row === 42 ? 24 : row;
+    }
+    range.setAttribute('aria-valuetext', numbers.format(count));
+    lab.querySelector('[data-size]').textContent = numbers.format(count);
+    formula.textContent = numbers.format(count * (count + 1) / 2);
+    observed.textContent = numbers.format(sum);
+  }
+  lab.addEventListener('input', renderSum);
+  renderSum();
+  lab.hidden = false;
+});

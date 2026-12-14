@@ -85,18 +85,18 @@
   },
   {
     "slug": "agent-sandbox-workspace",
-    "title": "一个 Agent，为什么需要一个沙盒？从计算空间到可交付的结果",
-    "original_title": "一个 Agent，为什么需要一个沙盒？从计算空间到可交付的结果",
+    "title": "当大语言模型遇上冯·诺依曼架构",
+    "original_title": "当大语言模型遇上冯·诺依曼架构",
     "date": "2026-11-14",
     "original_datetime": "2026-11-14",
     "kind": "research",
     "category": "Agent 研究",
-    "excerpt": "模型提出步骤，程序在哪里执行？从文件、进程、依赖与状态出发，理解沙盒如何让 Agent 真正完成更多事情。",
-    "context": "原理解析 · 分步动画与工作空间图解 · 含实现推演",
+    "excerpt": "把 1 到 10000 加起来，和把文件里的一万个数加起来，差在哪儿？",
+    "context": "为什么给 AI 一台计算机，它就显得更聪明了？",
     "tags": [
       "Agent",
-      "沙盒",
-      "运行时"
+      "大语言模型",
+      "编程"
     ],
     "cover": "/assets/hiking/originals/IMG_2269.jpeg",
     "cover_alt": "云雾、金色山峰与山谷营地",
@@ -105,7 +105,8 @@
     "banner_position": "center 58%",
     "cover_position": "center 58%",
     "thumbnail": "/assets/writing/thumbs/agent-sandbox-workspace.svg",
-    "mobile_banner": "/assets/hiking/reading/IMG_2269.webp"
+    "mobile_banner": "/assets/hiking/reading/IMG_2269.webp",
+    "updated": "2026-12-14"
   },
   {
     "slug": "agent-tool-design",

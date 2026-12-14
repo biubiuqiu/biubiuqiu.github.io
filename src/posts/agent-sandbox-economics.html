@@ -1,6 +1,6 @@
 <p class="article-lead">假设 300 个人都给 Agent 配了一台“个人电脑”。上午，它用 Python 把订单算成了一份报表。用户花了十分钟核对数字，回来只说了一句“按地区再画一张图”。这十分钟里，报表得留着，Python 解释器值得留着吗？如果 300 个人在同一分钟回来，又该准备多少台机器？</p>
 
-<p>留住一份文件、留住一个进程、留住一整台机器，给用户的体验有时很相似，平台付的钱却相差很远。先从一个已经能跑 Bash、写代码、交付文件的工作区谈起。<a href="/writing/agent-sandbox-workspace/">上一篇《一个 Agent，为什么需要一个沙盒？》</a></p>
+<p>留住一份文件、留住一个进程、留住一整台机器，给用户的体验有时很相似，平台付的钱却相差很远。先从一个已经能跑 Bash、写代码、交付文件的工作区谈起。<a href="/writing/agent-sandbox-workspace/">当大语言模型遇上冯·诺依曼架构</a></p>
 
 <h2 id="personal-computer">Lester 的一台个人电脑，跨过了多少次对话</h2>
 <p>在 Lester 里，同一个用户开三个对话，只拥有一台逻辑上的 Computer。数据库给沙盒表的 <code>user_id</code> 加了唯一约束，三个会话的命令分别从 <code>/workspace/conversations/&lt;id&gt;</code> 启动。文件工具按会话目录检查路径，终端、Python、Git 和预装的浏览器则可以复用同一套环境。新对话用得上已经准备好的工具，上一个任务的报告也有自己的位置。<a class="source-ref" href="#ref-lester">[1]</a></p>
